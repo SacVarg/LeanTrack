@@ -127,6 +127,23 @@ class AppFlowTest {
         repo.deleteCustomFood(saved.id)
         assertTrue(repo.search("amma special puttu").results.none { it.food.id == saved.id })
 
+        // Custom food input validation: names are trimmed/collapsed and implausible values rejected.
+        val spaced = repo.saveCustomFood(custom.copy(name = "  Amma's   Special   Puttu  "))
+        assertEquals("Amma's Special Puttu", spaced.name)
+        repo.deleteCustomFood(spaced.id)
+        var rejected = false
+        try { repo.saveCustomFood(custom.copy(name = "   ")) } catch (e: IllegalArgumentException) { rejected = true }
+        assertTrue("blank name should be rejected", rejected)
+        rejected = false
+        try { repo.saveCustomFood(custom.copy(name = "A".repeat(121))) } catch (e: IllegalArgumentException) { rejected = true }
+        assertTrue("over-long name should be rejected", rejected)
+        rejected = false
+        try { repo.saveCustomFood(custom.copy(nutrition = Nutrition(caloriesKcal = 100.0, proteinG = 40.0, carbsG = 40.0, fatG = 40.0))) } catch (e: IllegalArgumentException) { rejected = true }
+        assertTrue("macros over 100 g should be rejected", rejected)
+        rejected = false
+        try { repo.saveCustomFood(custom.copy(servingSizes = listOf(ServingSize("1 cup", 0.0)))) } catch (e: IllegalArgumentException) { rejected = true }
+        assertTrue("non-positive serving size should be rejected", rejected)
+
         // Re-running the seeder is a no-op (dataset version + count unchanged).
         val (againCount, _) = seeder.seedIfNeeded()
         assertEquals(manifest.totalFoods, againCount)

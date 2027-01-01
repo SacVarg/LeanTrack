@@ -156,9 +156,26 @@ class FoodRepository(
     /** Saves a user-created or label-scanned food and updates the search index. */
     suspend fun saveCustomFood(food: Food): Food {
         ensureSeeded()
-        require(food.name.isNotBlank()) { "Food name is required" }
-        require(food.nutrition.caloriesKcal in 0.0..900.0) { "Calories must be between 0 and 900 kcal per 100 g/ml" }
-        val custom = food.copy(id = food.id.ifBlank { "custom:${System.currentTimeMillis()}" }, origin = FoodOrigin.CUSTOM)
+        val cleanName = food.name.trim().replace(Regex("\\s+"), " ")
+        require(cleanName.isNotEmpty()) { "Food name is required" }
+        require(cleanName.length <= 120) { "Food name is too long (120 characters max)" }
+        val n = food.nutrition
+        require(n.caloriesKcal in 0.0..900.0) { "Calories must be between 0 and 900 kcal per 100 g/ml" }
+        require(n.proteinG in 0.0..100.0 && n.carbsG in 0.0..100.0 && n.fatG in 0.0..100.0) {
+            "Protein, carbohydrate and fat must each be between 0 and 100 g per 100 g/ml"
+        }
+        require(n.saturatedFatG == null || n.saturatedFatG in 0.0..100.0) { "Saturated fat must be between 0 and 100 g" }
+        require(n.fiberG == null || n.fiberG in 0.0..100.0) { "Fibre must be between 0 and 100 g" }
+        require(n.sugarG == null || n.sugarG in 0.0..100.0) { "Sugar must be between 0 and 100 g" }
+        require(n.sodiumMg == null || n.sodiumMg in 0.0..10_000.0) { "Sodium must be between 0 and 10,000 mg" }
+        require(food.servingSizes.all { it.grams > 0.0 && it.grams <= 5_000.0 }) {
+            "Serving sizes must be greater than 0 and at most 5,000 g/ml"
+        }
+        val custom = food.copy(
+            id = food.id.ifBlank { "custom:${System.currentTimeMillis()}" },
+            name = cleanName,
+            origin = FoodOrigin.CUSTOM,
+        )
         val entity = custom.toEntity().copy(timesSelected = food.timesSelected, lastSelectedAt = food.lastSelectedAt)
         foodDao.upsert(entity)
         fts.upsert(entity)
