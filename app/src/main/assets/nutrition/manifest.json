@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "dataset_version": 1,
+  "name": "LeanTrack offline nutrition database",
+  "generated": "2027-01-01",
+  "total_foods": 2509,
+  "files": [
+    {
+      "file": "beverages.json",
+      "count": 1,
+      "bytes": 983
+    },
+    {
+      "file": "dairy_products.json",
+      "count": 4,
+      "bytes": 3342
+    },
+    {
+      "file": "fats_spices_sugars.json",
+      "count": 49,
+      "bytes": 42155
+    },
+    {
+      "file": "indian_fruits.json",
+      "count": 68,
+      "bytes": 54422
+    },
+    {
+      "file": "indian_grains.json",
+      "count": 24,
+      "bytes": 20096
+    },
+    {
+      "file": "indian_legumes_nuts.json",
+      "count": 46,
+      "bytes": 38446
+    },
+    {
+      "file": "indian_recipes.json",
+      "count": 896,
+      "bytes": 688206
+    },
+    {
+      "file": "indian_vegetables.json",
+      "count": 135,
+      "bytes": 114984
+    },
+    {
+      "file": "international_foods.json",
+      "count": 278,
+      "bytes": 233850
+    },
+    {
+      "file": "kerala_foods.json",
+      "count": 41,
+      "bytes": 34620
+    },
+    {
+      "file": "packaged_foods.json",
+      "count": 755,
+      "bytes": 578185
+    },
+    {
+      "file": "protein_sources.json",
+      "count": 212,
+      "bytes": 169611
+    }
+  ],
+  "by_source": {
+    "LeanTrack recipe calculation from IFCT 2017 (ICMR-NIN) ingredient data": 49,
+    "INDB 2024 (Indian Nutrient Databank, IFCT 2017 ingredient data)": 888,
+    "ICMR-NIN IFCT 2017 (Indian Food Composition Tables)": 539,
+    "USDA FoodData Central SR Legacy (2018-04)": 278,
+    "Open Food Facts": 755
+  },
+  "by_category": {
+    "rice_grains_breads": 52,
+    "breakfast_tiffin": 54,
+    "curries_dishes": 373,
+    "vegetables": 136,
+    "snacks_sweets": 217,
+    "fats_oils_spices": 162,
+    "beverages": 83,
+    "dal_legumes": 67,
+    "international": 267,
+    "nuts_seeds": 21,
+    "fruits": 68,
+    "dairy_eggs": 44,
+    "meat_seafood": 197,
+    "packaged_foods": 768
+  },
+  "by_confidence": {
+    "medium": 1677,
+    "high": 817,
+    "low": 15
+  },
+  "licenses": {
+    "IFCT 2017": "ICMR-NIN Indian Food Composition Tables 2017 (factual data, attributed)",
+    "INDB": "Indian Nutrient Databank (CC BY 4.0, https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-)",
+    "USDA FoodData Central": "Public domain (USDA SR Legacy 2018-04)",
+    "Open Food Facts": "ODbL 1.0 (https://world.openfoodfacts.org/terms-of-use)",
+    "LeanTrack curated recipes": "Calculated from IFCT 2017 ingredient values; recipe definitions MIT (LeanTrack)"
+  }
+}

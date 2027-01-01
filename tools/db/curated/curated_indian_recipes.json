@@ -1,0 +1,113 @@
+{
+  "_comment": "Curated Indian classics that are missing or unreliable in the source datasets, calculated from IFCT 2017 ingredient values. Same methodology as kerala_recipes.json.",
+  "source": "LeanTrack recipe calculation from IFCT 2017 (ICMR-NIN) ingredient data",
+  "source_id_prefix": "LT-IN",
+  "source_url": "https://www.nin.res.in/ebooks/IFCT2017.pdf",
+  "confidence": "medium",
+  "recipes": [
+    {
+      "key": "paneer_butter_masala",
+      "name": "Paneer Butter Masala",
+      "aliases": ["Paneer butter masala", "Paneer makhani", "Butter paneer masala", "Paneer makhanwala"],
+      "category": "curries_dishes",
+      "cuisine": "north_indian",
+      "region": null,
+      "preparation": "curry",
+      "food_state": "cooked",
+      "ingredients": [["ifct:L003", 200], ["ifct:D076", 150], ["ifct:G017", 80], ["ifct:H005", 20], ["ifct:L002", 60], ["ifct:T013", 15], ["ifct:T001", 10], ["ifct:G014", 5], ["ifct:G011", 5], ["ifct:G008", 5], ["ifct:G033", 1], ["ifct:G022", 3], ["ifct:G020", 1], ["water", 160]],
+      "servings": [{"label": "1 bowl", "grams": 180}],
+      "description": "Paneer cubes in a creamy tomato-cashew gravy finished with butter and cream (whole milk used in place of cream)."
+    },
+    {
+      "key": "chicken_65",
+      "name": "Chicken 65",
+      "aliases": ["Chicken 65", "Chicken sixty five", "Kozhi 65", "Spicy fried chicken"],
+      "category": "snacks_sweets",
+      "cuisine": "south_indian",
+      "region": null,
+      "preparation": "deep-fried",
+      "food_state": "cooked",
+      "ingredients": [["ifct:N003", 250], ["ifct:A015", 20], ["ifct:M001", 25], ["ifct:G011", 10], ["ifct:G014", 10], ["ifct:G008", 10], ["ifct:G010", 2], ["ifct:G022", 3], ["ifct:G031", 2], ["ifct:G033", 1], ["ifct:E033", 5], ["ifct:T001", 22], ["water", 30]],
+      "servings": [{"label": "1 serving", "grams": 130}],
+      "description": "Bite-sized chicken marinated with ginger, garlic, chilli and lime, coated with rice flour and deep-fried."
+    },
+    {
+      "key": "dal_tadka",
+      "name": "Dal Tadka",
+      "aliases": ["Dal tadka", "Dal fry", "Yellow dal tadka", "Toor dal tadka", "Dal"],
+      "category": "dal_legumes",
+      "cuisine": "north_indian",
+      "region": null,
+      "preparation": "simmered",
+      "food_state": "cooked",
+      "ingredients": [["ifct:B021", 100], ["water", 300], ["ifct:G017", 40], ["ifct:D076", 40], ["ifct:T013", 8], ["ifct:G014", 5], ["ifct:G011", 5], ["ifct:G008", 5], ["ifct:G010", 2], ["ifct:G033", 1.5], ["ifct:G025", 1], ["ifct:G022", 2]],
+      "servings": [{"label": "1 bowl", "grams": 170}],
+      "description": "Red gram dal simmered with turmeric, tomato and onion, finished with a cumin-ghee tempering."
+    },
+    {
+      "key": "medu_vada",
+      "name": "Medu Vada (Urad Dal Vada)",
+      "aliases": ["Medu vada", "Vada", "Urad dal vada", "Ulundu vadai", "Uzhunnu vada", "Mysore bonda"],
+      "category": "breakfast_tiffin",
+      "cuisine": "south_indian",
+      "region": null,
+      "preparation": "deep-fried",
+      "food_state": "cooked",
+      "ingredients": [["ifct:B003", 100], ["ifct:G018", 30], ["ifct:G014", 5], ["ifct:G008", 5], ["ifct:G010", 2], ["ifct:G031", 1], ["ifct:G025", 1], ["ifct:T001", 18], ["water", 120]],
+      "servings": [{"label": "1 vada", "grams": 70}],
+      "description": "Black gram batter flavoured with onion, ginger and curry leaves, shaped into doughnuts and deep-fried."
+    },
+    {
+      "key": "ven_pongal",
+      "name": "Ven Pongal",
+      "aliases": ["Ven pongal", "Khara pongal", "Pongal", "Rice and moong dal pongal", "Ghee pongal"],
+      "category": "breakfast_tiffin",
+      "cuisine": "south_indian",
+      "region": null,
+      "preparation": "simmered",
+      "food_state": "cooked",
+      "ingredients": [["ifct:A015", 100], ["ifct:B003", 30], ["ifct:G031", 2], ["ifct:G025", 2], ["ifct:G014", 5], ["ifct:G010", 2], ["ifct:H005", 10], ["ifct:T013", 15], ["water", 280]],
+      "servings": [{"label": "1 bowl", "grams": 180}],
+      "description": "Rice and moong dal simmered soft with ginger, pepper, cumin and ghee-fried cashew."
+    },
+    {
+      "key": "chole_bhature",
+      "name": "Chole Bhature",
+      "aliases": ["Chole bhature", "Chana bhatura", "Chole bhatura", "Chana puri", "Chickpea curry with fried bread"],
+      "category": "curries_dishes",
+      "cuisine": "north_indian",
+      "region": null,
+      "preparation": "curry",
+      "food_state": "cooked",
+      "ingredients": [["ifct:B002", 80], ["ifct:A018", 100], ["ifct:A022", 10], ["ifct:G017", 60], ["ifct:D076", 60], ["ifct:G014", 8], ["ifct:G011", 8], ["ifct:G008", 8], ["ifct:G033", 2], ["ifct:G022", 4], ["ifct:G024", 4], ["ifct:G025", 2], ["ifct:G020", 1], ["ifct:G023", 1], ["ifct:G010", 2], ["ifct:H007", 15], ["ifct:T001", 25], ["water", 280]],
+      "servings": [{"label": "1 plate (2 bhature + chole)", "grams": 335}],
+      "description": "Spiced black chickpea curry served with two deep-fried maida bhature (absorbed oil included)."
+    },
+    {
+      "key": "dal_rice",
+      "name": "Dal Rice (Dal Chawal)",
+      "aliases": ["Dal rice", "Dal chawal", "Daal bhaat", "Dal and rice", "Rice with dal"],
+      "category": "curries_dishes",
+      "cuisine": "indian",
+      "region": null,
+      "preparation": "prepared",
+      "food_state": "cooked",
+      "components": [["lt:white_rice_cooked", 200], ["lt:dal_tadka", 130]],
+      "servings": [{"label": "1 plate", "grams": 330}],
+      "description": "Cooked white rice served with dal tadka."
+    },
+    {
+      "key": "rajma_rice",
+      "name": "Rajma Rice (Kidney Bean Curry with Rice)",
+      "aliases": ["Rajma rice", "Rajma chawal", "Kidney bean curry with rice", "Rajmah rice"],
+      "category": "curries_dishes",
+      "cuisine": "north_indian",
+      "region": null,
+      "preparation": "prepared",
+      "food_state": "cooked",
+      "components": [["lt:white_rice_cooked", 200], ["inb:ASC165", 150]],
+      "servings": [{"label": "1 plate", "grams": 350}],
+      "description": "Cooked white rice served with rajma (kidney bean) curry from INDB."
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+# LeanTrack USDA SR Legacy selection.
+# Each non-comment line is: <regex matched against food description (case-insensitive)>|<max records>|<optional category override>
+# Among matching SR Legacy records with complete core nutrients, the shortest (most generic) descriptions win.
+^Milk, whole, 3\.25% milkfat, with added vitamin D$|1|dairy_eggs
+^Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D$|1|dairy_eggs
+^Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D$|1|dairy_eggs
+^Milk, nonfat, fluid, with added vitamin A and vitamin D \(fat free or skim\)$|1|dairy_eggs
+^Beverages, almond milk, unsweetened, shelf stable$|1|dairy_eggs
+^Soymilk, original and vanilla, unfortified$|1|dairy_eggs
+^Yogurt, plain, whole milk$|1|dairy_eggs
+^Yogurt, plain, low fat$|1|dairy_eggs
+^Yogurt, Greek, plain, whole milk$|1|dairy_eggs
+^Yogurt, Greek, plain, nonfat|1|dairy_eggs
+^Yogurt, fruit, low fat,9 g protein/8 oz$|1|dairy_eggs
+^Cheese, cheddar \(Includes foods
+^Cheese, mozzarella, whole milk$|1|dairy_eggs
+^Cheese, cottage, creamed, large or small curd$|1|dairy_eggs
+^Cheese, parmesan, grated$|1|dairy_eggs
+^Cheese, feta$|1|dairy_eggs
+^Cheese, swiss$|1|dairy_eggs
+^Butter, salted$|1|dairy_eggs
+^Butter, without salt$|1|dairy_eggs
+^Cream, fluid, heavy whipping$|1|dairy_eggs
+^Egg, whole, raw, fresh$|1|dairy_eggs
+^Egg, white, raw, fresh$|1|dairy_eggs
+^Egg, yolk, raw, fresh$|1|dairy_eggs
+^Egg, whole, cooked, hard-boiled$|1|dairy_eggs
+^Egg, whole, cooked, poached$|1|dairy_eggs
+^Egg, whole, cooked, scrambled$|1|dairy_eggs
+^Oil, olive, salad or cooking$|1|fats_oils_spices
+^Oil, coconut$|1|fats_oils_spices
+^Oil, canola$|1|fats_oils_spices
+^Oil, sunflower, linoleic, \(approx\. 65%\)$|1|fats_oils_spices
+^Oil, soybean, salad or cooking$|1|fats_oils_spices
+^Oil, sesame, salad or cooking$|1|fats_oils_spices
+^Salad dressing, mayonnaise, regular$|1|fats_oils_spices
+^Salad dressing, ranch dressing, regular$|1|fats_oils_spices
+^Salad dressing, italian dressing, commercial, regular$|1|fats_oils_spices
+^Salad dressing, caesar dressing, regular$|1|fats_oils_spices
+^Beverages, coffee, brewed, prepared with tap water$|1|beverages
+^Beverages, tea, black, brewed, prepared with tap water$|1|beverages
+^Beverages, tea, green, brewed, regular$|1|beverages
+^Beverages, water, tap, drinking$|1|beverages
+^Beverages, carbonated, cola, regular$|1|beverages
+^Beverages, carbonated, lemon-lime soda, no caffeine$|1|beverages
+^Beverages, orange juice drink$|1|beverages
+^Beverages, Energy drink, RED BULL$|1|beverages
+^Beverages, OVALTINE, chocolate malt powder$|1|beverages
+^Cereals, oats, regular and quick, not fortified, dry$|1|rice_grains_breads
+^Cereals, oats, instant, fortified, plain, prepared with water|1|rice_grains_breads
+^Cereals ready-to-eat, granola, homemade$|1|packaged_foods
+^Cereals ready-to-eat, FAMILIA$|1|packaged_foods
+^Cereals ready-to-eat, ALPEN$|1|packaged_foods
+^Cereals ready-to-eat, RALSTON Corn Flakes$|1|packaged_foods
+^Cereals ready-to-eat, rice, puffed, fortified$|1|packaged_foods
+^Cereals ready-to-eat, POST Bran Flakes$|1|packaged_foods
+^Cereals ready-to-eat, WEETABIX whole grain cereal$|1|packaged_foods
+^Cereals ready-to-eat, GENERAL MILLS, CHEERIOS$|1|packaged_foods
+^Cereals ready-to-eat, QUAKER, Oatmeal Squares$|1|packaged_foods
+^Cereals ready-to-eat, QUAKER, QUAKER Puffed Rice$|1|packaged_foods
+^Rice, white, long-grain, regular, enriched, cooked$|1|international
+^Rice, white, long-grain, regular, raw, enriched$|1|international
+^Rice, brown, long-grain, cooked|1|international
+^Rice, brown, long-grain, raw|1|international
+^Quinoa, cooked$|1|international
+^Quinoa, uncooked$|1|international
+^Pasta, cooked, enriched, without added salt$|1|international
+^Pasta, dry, enriched$|1|international
+^Pasta, whole-wheat, cooked|1|international
+^Noodles, egg, enriched, cooked$|1|international
+^Noodles, chinese, chow mein$|1|international
+^Couscous, cooked$|1|international
+^Bulgur, cooked$|1|international
+^Millet, cooked$|1|international
+^Buckwheat groats, roasted, cooked$|1|international
+^Barley, pearled, cooked$|1|international
+^Bread, white, commercially prepared \(includes soft bread crumbs\)$|1|international
+^Bread, whole-wheat, commercially prepared$|1|international
+^Bread, whole-wheat, prepared from recipe$|1|international
+^Bread, pita, white, enriched$|1|international
+^Bread, pita, whole-wheat$|1|international
+^Bagels, plain, enriched, with calcium propionate|1|international
+^Croissants, butter$|1|international
+^Muffins, blueberry, commercially prepared \(includes mini-muffins\)$|1|international
+^Tortillas, ready-to-bake or -fry, flour, shelf stable$|1|international
+^Tortillas, ready-to-bake or -fry, corn, without added salt$|1|international
+^Pancakes, plain, prepared from recipe$|1|international
+^Waffles, plain, prepared from recipe$|1|international
+^Rolls, hamburger or hotdog, plain$|1|international
+^Pizza, cheese topping, regular crust, frozen, cooked$|1|international
+^Pizza, pepperoni topping, regular crust, frozen, cooked$|1|international
+^Fast foods, hamburger; single, regular patty; plain$|1|international
+^Fast foods, cheeseburger; single, regular patty; plain$|1|international
+^Fast foods, potato, french fried in vegetable oil$|1|international
+^Fast foods, chicken fillet sandwich, plain with pickles$|1|international
+^Fast foods, onion rings, breaded and fried$|1|international
+^Fast foods, chicken tenders$|1|international
+^Restaurant, Chinese, fried rice, without meat$|1|international
+^Restaurant, Chinese, egg rolls, assorted$|1|international
+^Restaurant, Mexican, refried beans$|1|international
+^Restaurant, Italian, spaghetti with pomodoro sauce|1|international
+^Restaurant, Latino, chicken and rice, entree, prepared$|1|international
+^Apples, raw, with skin|1|international
+^Bananas, raw$|1|international
+^Oranges, raw, all commercial varieties$|1|international
+^Orange juice, raw|1|international
+^Mangos, raw$|1|international
+^Papayas, raw$|1|international
+^Watermelon, raw$|1|international
+^Melons, cantaloupe, raw$|1|international
+^Pineapple, raw, all varieties$|1|international
+^Grapes, red or green \(European type|1|international
+^Guavas, common, raw$|1|international
+^Pomegranates, raw$|1|international
+^Jackfruit, raw$|1|international
+^Avocados, raw, all commercial varieties$|1|international
+^Strawberries, raw$|1|international
+^Kiwifruit, green, raw$|1|international
+^Cherries, sweet, raw$|1|international
+^Peaches, yellow, raw$|1|international
+^Pears, raw$|1|international
+^Plums, raw$|1|international
+^Blueberries, raw$|1|international
+^Raspberries, raw$|1|international
+^Blackberries, raw$|1|international
+^Cranberries, raw$|1|international
+^Lemons, raw, without peel$|1|international
+^Lemon juice, raw$|1|international
+^Limes, raw$|1|international
+^Grapefruit, raw, pink and red, all areas$|1|international
+^Apricots, raw$|1|international
+^Figs, raw$|1|international
+^Dates, medjool$|1|international
+^Raisins, dark, seedless|1|international
+^Nuts, coconut meat, raw$|1|international
+^Broccoli, raw$|1|international
+^Broccoli, cooked, boiled, drained, without salt$|1|international
+^Carrots, raw$|1|international
+^Carrots, cooked, boiled, drained, without salt$|1|international
+^Spinach, raw$|1|international
+^Spinach, cooked, boiled, drained, without salt$|1|international
+^Potatoes, boiled, cooked without skin, flesh, without salt$|1|international
+^Potatoes, baked, flesh and skin, without salt$|1|international
+^Potatoes, mashed, home-prepared, whole milk and butter added$|1|international
+^Sweet potato, cooked, baked in skin, flesh, without salt$|1|international
+^Tomatoes, red, ripe, raw, year round average$|1|international
+^Tomato products, canned, puree, without salt added$|1|international
+^Onions, raw$|1|international
+^Cucumber, with peel, raw$|1|international
+^Lettuce, cos or romaine, raw$|1|international
+^Cabbage, raw$|1|international
+^Cauliflower, raw$|1|international
+^Cauliflower, cooked, boiled, drained, without salt$|1|international
+^Beans, snap, green, raw$|1|international
+^Beans, snap, green, cooked, boiled, drained, without salt$|1|international
+^Peas, green, raw$|1|international
+^Peas, green, cooked, boiled, drained, without salt$|1|international
+^Corn, sweet, yellow, raw$|1|international
+^Corn, sweet, yellow, cooked, boiled, drained, without salt$|1|international
+^Peppers, sweet, red, raw$|1|international
+^Peppers, sweet, green, raw$|1|international
+^Mushrooms, white, raw$|1|international
+^Squash, summer, zucchini, includes skin, raw$|1|international
+^Eggplant, raw$|1|international
+^Pumpkin, raw$|1|international
+^Asparagus, raw$|1|international
+^Celery, raw$|1|international
+^Beets, raw$|1|international
+^Radishes, raw$|1|international
+^Turnip greens, raw$|1|international
+^Kale, raw$|1|international
+^Kale, cooked, boiled, drained, without salt$|1|international
+^Beet greens, raw$|1|international
+^Mustard greens, raw$|1|international
+^Brussels sprouts, raw$|1|international
+^Artichokes, \(globe or french\), raw$|1|international
+^Okra, raw$|1|international
+^Garlic, raw$|1|international
+^Ginger root, raw$|1|international
+^Squash, winter, butternut, raw$|1|international
+^Squash, summer, all varieties, raw$|1|international
+^Leeks, \(bulb and lower leaf-portion\), raw$|1|international
+^Lentils, raw$|1|international
+^Lentils, mature seeds, cooked, boiled, without salt$|1|international
+^Beans, kidney, all types, mature seeds, raw$|1|international
+^Beans, kidney, red, mature seeds, cooked, boiled, without salt$|1|international
+^Chickpeas \(garbanzo beans, bengal gram\), mature seeds, raw$|1|international
+^Chickpeas \(garbanzo beans, bengal gram\), mature seeds, cooked, boiled, without salt$|1|international
+^Beans, black, mature seeds, raw$|1|international
+^Beans, black, mature seeds, cooked, boiled, without salt$|1|international
+^Beans, pinto, mature seeds, cooked, boiled, without salt$|1|international
+^Beans, pinto, mature seeds, cooked, boiled, without salt$|1|international
+^Beans, navy, mature seeds, raw$|1|international
+^Soybeans, mature seeds, raw$|1|international
+^Soybeans, mature cooked, boiled, without salt$|1|international
+^Tofu, raw, firm, prepared with calcium sulfate$|1|international
+^Tofu, raw, regular, prepared with calcium sulfate$|1|international
+^Soy sauce made from soy and wheat \(shoyu\)$|1|fats_oils_spices
+^Peanut butter, smooth style, without salt$|1|international
+^Peanut butter, smooth style, with salt|1|international
+^Peanuts, all types, raw$|1|international
+^Nuts, almonds$|1|international
+^Nuts, almonds, dry roasted, without salt added$|1|international
+^Nuts, walnuts, english$|1|international
+^Nuts, cashew nuts, raw$|1|international
+^Nuts, pistachio nuts, raw$|1|international
+^Nuts, pecans$|1|international
+^Nuts, macadamia nuts, raw$|1|international
+^Nuts, hazelnuts or filberts$|1|international
+^Seeds, chia seeds, dried$|1|international
+^Seeds, pumpkin and squash seed kernels, dried$|1|international
+^Seeds, sunflower seed kernels, dried$|1|international
+^Seeds, flaxseed$|1|international
+^Seeds, hemp seed, hulled$|1|international
+^Seeds, sesame seeds, whole, dried$|1|international
+^Hummus, commercial$|1|international
+^Falafel, home-prepared$|1|international
+^Beans, baked, canned, plain or vegetarian$|1|international
+^Chicken, broilers or fryers, breast, meat and skin, raw$|1|international
+^Chicken, broilers or fryers, breast, meat only, cooked, roasted$|1|international
+^Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw$|1|international
+^Chicken, broilers or fryers, breast, meat and skin, cooked, fried, batter$|1|international
+^Chicken, broilers or fryers, thigh, meat and skin, raw$|1|international
+^Chicken, broilers or fryers, thigh, meat only, cooked, roasted$|1|international
+^Chicken, broilers or fryers, leg, meat and skin, cooked, roasted$|1|international
+^Chicken, ground, raw$|1|international
+^Chicken, ground, crumbles, cooked, pan-browned$|1|international
+^Beef, ground, 90% lean meat / 10% fat, raw$|1|international
+^Beef, ground, 80% lean meat / 20% fat, raw$|1|international
+^Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned$|1|international
+^Beef, rib eye steak, boneless, lip off, separable lean only, trimmed to 0" fat, choice, raw$|1|international
+^Beef, round, top round roast, boneless, separable lean only, trimmed to 0" fat, choice, cooked, roasted$|1|international
+^Pork, fresh, loin, whole, separable lean only, raw$|1|international
+^Pork, fresh, loin, whole, separable lean only, cooked, broiled$|1|international
+^Fish, salmon, Atlantic, farmed, raw$|1|international
+^Fish, salmon, Atlantic, farmed, cooked, dry heat$|1|international
+^Fish, salmon, pink, canned, total can contents$|1|international
+^Fish, tuna, light, canned in water, drained solids|1|international
+^Fish, tuna, fresh, bluefin, raw$|1|international
+^Fish, cod, Pacific, raw|1|international
+^Fish, cod, Pacific, cooked, dry heat|1|international
+^Fish, tilapia, raw$|1|international
+^Fish, tilapia, cooked, dry heat$|1|international
+^Fish, mackerel, Atlantic, raw$|1|international
+^Fish, sardine, Atlantic, canned in oil, drained solids with bone$|1|international
+^Crustaceans, shrimp, mixed species, raw|1|international
+^Crustaceans, shrimp, mixed species, cooked, moist heat|1|international
+^Mollusks, squid, mixed species, raw$|1|international
+^Mollusks, squid, mixed species, cooked, fried$|1|international
+^Fish, halibut, Atlantic and Pacific, raw$|1|international
+^Fish, snapper, mixed species, raw$|1|international
+^Fish, trout, rainbow, farmed, raw$|1|international
+^Fish, catfish, channel, farmed, raw$|1|international
+^Sauce, pasta, spaghetti/marinara, ready-to-serve$|1|international
+^Sauce, salsa, ready-to-serve$|1|international
+^Sauce, pesto, ready-to-serve, refrigerated$|1|international
+^Catsup$|1|fats_oils_spices
+^Mustard, prepared, yellow$|1|fats_oils_spices
+^Sauce, teriyaki, ready-to-serve$|1|fats_oils_spices
+^Chocolate, dark, 70-85% cacao solids$|1|international
+^Candies, milk chocolate$|1|international
+^Ice creams, vanilla$|1|international
+^Ice creams, chocolate$|1|international
+^Snacks, potato chips, plain, salted$|1|packaged_foods
+^Snacks, tortilla chips, plain, white corn, salted$|1|packaged_foods
+^Snacks, pretzels, hard, plain, salted$|1|packaged_foods
+^Snacks, popcorn, air-popped$|1|international
+^Snacks, granola bars, hard, plain$|1|international
+^Snacks, granola bars, soft, uncoated, plain$|1|international
+^Snacks, rice cakes, brown rice, plain, unsalted$|1|international
+^Crackers, saltines \(includes oyster, soda, soup\)$|1|international
+^Crackers, whole-wheat$|1|international
+^Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched$|1|international
+^Doughnuts, cake-type, plain, sugared or glazed$|1|international
+^Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery$|1|international
+^Puddings, chocolate, ready-to-eat$|1|international
+^Honey$|1|fats_oils_spices
+^Sugars, granulated$|1|fats_oils_spices
+^Sugars, brown$|1|fats_oils_spices
+^Salt, table$|1|fats_oils_spices
+^Syrups, maple$|1|international
+^Soup, chicken noodle, canned, condensed$|1|international
+^Soup, tomato, canned, condensed$|1|international
+^Soup, vegetable, canned, low sodium, condensed$|1|international

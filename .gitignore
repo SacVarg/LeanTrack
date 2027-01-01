@@ -1,0 +1,22 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+/app/build/
+*.keystore
+*.jks
+keystore.properties
+.leantrack-sources/
+__pycache__/
+*.pyc
+
+# Local copies of upstream datasets used to regenerate assets (see tools/db/fetch_sources.sh)
+tools/db/.sources/
+
+# Kotlin
+.kotlin/

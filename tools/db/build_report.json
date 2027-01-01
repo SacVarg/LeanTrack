@@ -1,0 +1,151 @@
+{
+  "total_accepted": 2509,
+  "excluded_by_validation": 21,
+  "excluded_examples": [
+    [
+      "ifct:S001",
+      "duplicate name of ifct:P009 (Cat fish)"
+    ],
+    [
+      "ifct:S007",
+      "duplicate name of ifct:Q001 (Crab)"
+    ],
+    [
+      "inb:ASC040",
+      "duplicate name of inb:ASC027 (Cheese and tomato sandwich)"
+    ],
+    [
+      "inb:ASC043",
+      "duplicate name of inb:ASC028 (Chicken sandwich)"
+    ],
+    [
+      "inb:ASC052",
+      "duplicate name of ifct:A011 (Rice flakes)"
+    ],
+    [
+      "inb:ASC085",
+      "energy inconsistent with macros (59.6 vs 129)"
+    ],
+    [
+      "inb:ASC091",
+      "energy inconsistent with macros (55.6 vs 192)"
+    ],
+    [
+      "inb:BFP076",
+      "energy inconsistent with macros (54.4 vs 198)"
+    ],
+    [
+      "inb:BFP079",
+      "energy inconsistent with macros (59.8 vs 167)"
+    ],
+    [
+      "inb:BFP080",
+      "energy inconsistent with macros (56.1 vs 166)"
+    ],
+    [
+      "inb:BFP262",
+      "duplicate name of inb:BFP261 (Cabbage rolls)"
+    ],
+    [
+      "inb:BFP345",
+      "duplicate name of inb:ASC300 (Caramel custard)"
+    ],
+    [
+      "inb:BFP604",
+      "duplicate name of inb:BFP273 (Stuffed bittergourd)"
+    ],
+    [
+      "inb:OSR136",
+      "energy inconsistent with macros (56.0 vs 191)"
+    ],
+    [
+      "inb:ASC072",
+      "duplicate name of inb:ASC071 (White sauce)"
+    ],
+    [
+      "inb:ASC073",
+      "duplicate name of inb:ASC071 (White sauce)"
+    ],
+    [
+      "usda:170460",
+      "duplicate name of inb:ASC515 (Tomato Puree)"
+    ],
+    [
+      "usda:172716",
+      "duplicate name of inb:ASC440 (Chocolate Chip Cookies)"
+    ],
+    [
+      "off:8901719258619",
+      "energy inconsistent with macros (140.0 vs 56)"
+    ],
+    [
+      "off:8901777084045",
+      "near-zero calories with significant macros"
+    ],
+    [
+      "off:8904089929110",
+      "energy inconsistent with macros (274.0 vs 406)"
+    ]
+  ],
+  "source_exclusions": {
+    "IFCT": [
+      "N001 Chicken, poultry, leg, skinless: source energy 384 kcal inconsistent with macros; Atwater 192 kcal used"
+    ],
+    "OFF": [
+      "8901063019201 8901063019201: dropped (incomplete or unusable name)",
+      "8901063016873 50-50: dropped (incomplete or unusable name)",
+      "8901058000252 8901058000252: dropped (incomplete or unusable name)",
+      "7622202245558 Cadbury Dairy Milk: dropped (incomplete or unusable name)",
+      "8901648010913 Dahi: dropped (incomplete or unusable name)",
+      "8901491002486 8901491002486: dropped (incomplete or unusable name)",
+      "8906010504625 8906010504625: dropped (incomplete or unusable name)",
+      "8901719123597 pale fab bourbon: dropped (incomplete or unusable name)",
+      "8906002006601 8906002006601: dropped (incomplete or unusable name)",
+      "0048107255930 Coffee flavour Protein Wafer Bar: dropped (incomplete or unusable name)",
+      "8908002359107 Minerva Coffee Kaapi Premiere: dropped (incomplete or unusable name)"
+    ]
+  },
+  "indb_excluded": 112,
+  "indb_excluded_examples": [
+    "ASC079 Clear tomato soup (Tamatar ka soup): energy inconsistent with macros (80 vs 143)",
+    "ASC082 Cream of tomato soup: energy inconsistent with macros (98 vs 152)",
+    "ASC083 Cream of green peas soup: energy inconsistent with macros (128 vs 189)",
+    "ASC084 Cream of spinach soup: energy inconsistent with macros (101 vs 154)",
+    "ASC086 Cream of mushroom soup: energy inconsistent with macros (117 vs 181)",
+    "ASC090 Chinese cabbage and meat ball soup: implausible fat 56.6 g/100g (fried-oil over-estimation)",
+    "ASC107 Poori: implausible fat 77.6 g/100g (fried-oil over-estimation)",
+    "ASC108 Spinach poori (Palak poori): implausible fat 71.9 g/100g (fried-oil over-estimation)",
+    "ASC109 Methi poori: implausible fat 74.6 g/100g (fried-oil over-estimation)",
+    "ASC110 Dal stuffed poori: implausible fat 81.7 g/100g (fried-oil over-estimation)",
+    "ASC111 Potato stuffed poori (Aloo ki poori): implausible fat 81.4 g/100g (fried-oil over-estimation)",
+    "ASC118 Paneer pulao: implausible fat 59.8 g/100g (fried-oil over-estimation)",
+    "ASC143 Bhatura: implausible fat 82.6 g/100g (fried-oil over-estimation)",
+    "ASC148 Onion tomato uttapam: implausible fat 45.3 g/100g (fried-oil over-estimation)",
+    "ASC168 Besan kadhi with pakodies: implausible fat 42.6 g/100g (fried-oil over-estimation)",
+    "ASC198 Pea kofta curry (Matar kofta curry): implausible fat 63.4 g/100g (fried-oil over-estimation)",
+    "ASC199 Spinach kofta curry (Palak kofta curry): implausible fat 61.5 g/100g (fried-oil over-estimation)",
+    "ASC200 Paneer kofta curry: implausible fat 72.1 g/100g (fried-oil over-estimation)",
+    "ASC201 Lotus stem kofta curry (Kamal kakdi kofta curry): implausible fat 67.8 g/100g (fried-oil over-estimation)",
+    "ASC202 Raw banana kofta curry (Kela kofta curry): implausible fat 68.0 g/100g (fried-oil over-estimation)",
+    "ASC203 Cauliflower kofta curry (Phoolgobhi kofta curry): implausible fat 69.6 g/100g (fried-oil over-estimation)",
+    "ASC204 Cabbage kofta curry (Pattagobhi kofta curry): implausible fat 69.4 g/100g (fried-oil over-estimation)",
+    "ASC205 Ghiya/Lauki Kofta Curry: implausible fat 69.4 g/100g (fried-oil over-estimation)",
+    "ASC206 Spinach paneer kofta curry (Palak paneer kofta curry): implausible fat 65.4 g/100g (fried-oil over-estimation)",
+    "ASC207 Vegetarian egg kofta curry: implausible fat 67.2 g/100g (fried-oil over-estimation)",
+    "ASC214 Dum aloo: implausible fat 74.0 g/100g (fried-oil over-estimation)",
+    "ASC216 Methi chaman: implausible fat 50.9 g/100g (fried-oil over-estimation)",
+    "ASC218 Jackfruit sabzi (Kathal ki sabzi): implausible fat 67.6 g/100g (fried-oil over-estimation)",
+    "ASC224 Chilli paneer: implausible fat 84.0 g/100g (fried-oil over-estimation)",
+    "ASC225 Paneer makhana korma: implausible fat 82.8 g/100g (fried-oil over-estimation)",
+    "ASC236 Mutton chops: implausible fat 71.3 g/100g (fried-oil over-estimation)",
+    "ASC237 Shammi kebab: implausible fat 72.6 g/100g (fried-oil over-estimation)",
+    "ASC238 Scotch egg: implausible fat 72.6 g/100g (fried-oil over-estimation)",
+    "ASC243 Chicken kebab: implausible fat 78.9 g/100g (fried-oil over-estimation)",
+    "ASC247 Fried fish (Indian style) (Tali hui machli): implausible fat 68.9 g/100g (fried-oil over-estimation)",
+    "ASC249 Tomato fish: implausible fat 51.9 g/100g (fried-oil over-estimation)",
+    "ASC279 Dahi vadas/Dahi bhalla: implausible fat 70.4 g/100g (fried-oil over-estimation)",
+    "ASC351 Potato pakora/pakoda (Aloo pakoda): implausible fat 71.8 g/100g (fried-oil over-estimation)",
+    "ASC352 Onion pakora/pakoda (Pyaaz ke pakode): implausible fat 71.8 g/100g (fried-oil over-estimation)",
+    "ASC353 Cauliflower pakora/pakoda (Phoolgobhi ke pakode): implausible fat 71.9 g/100g (fried-oil over-estimation)"
+  ]
+}
