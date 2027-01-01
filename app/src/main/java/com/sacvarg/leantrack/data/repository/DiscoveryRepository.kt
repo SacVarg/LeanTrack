@@ -152,7 +152,13 @@ class DiscoveryProcessor(
                 }
             }
         }
-        return DiscoveryProcessResult(pending.size, completed, notFound, failed, dao.pendingCount())
+        return DiscoveryProcessResult(
+            processed = completed + notFound + failed,
+            completed = completed,
+            notFound = notFound,
+            failed = failed,
+            pendingRemaining = dao.pendingCount(),
+        )
     }
 
     suspend fun failAllPending(reason: String) {
