@@ -79,6 +79,10 @@ Every push to `main` also uploads an APK artifact from the **Actions** tab (`Lea
 - Request de-duplication, 30-day “not found” cooldown, 24-hour failure cooldown, and a cap of three attempts before a request is parked as failed.
 - Only the search term or barcode is sent — never profile, diary, weight, device or account data.
 
+### Backup & export
+- **Export my data**: choose a location with Android's file picker and save a readable JSON backup of your profile, diary, weigh-ins, water log, custom foods and settings (schema v1, date-stamped filename). Nothing is uploaded, and the export excludes your optional USDA API key and scan images.
+- Import/restore is not included in this version; the export is a plain JSON snapshot for safekeeping or your own analysis.
+
 ### Privacy & security
 - No login, no ads, no analytics SDK, no crash reporter, no third-party trackers.
 - All user data lives in a private on-device Room database and DataStore; Android cloud backup is disabled (`android:allowBackup="false"`).
@@ -111,6 +115,7 @@ app/src/main/java/com/sacvarg/leantrack/
 ├── core/model/        Immutable domain models (Food, UserProfile, EnergyPlan, DiaryEntry, …)
 ├── data/
 │   ├── db/            Room entities, DAOs, database, FtsIndex (FTS4 sync)
+│   ├── export/        DataExporter (JSON backup of user data)
 │   ├── prefs/         DataStore preferences (profile, onboarding, settings, history, catalogs)
 │   ├── seed/          FoodAssetSeeder (JSON assets → Room + FTS)
 │   ├── remote/        NutritionProvider, Open Food Facts, USDA FDC, DiscoveryService
@@ -178,6 +183,7 @@ The build pipeline, schema, quality filters and source fetch scripts live in [`t
 | `scanner.*Test` | Label parsing (Indian/international layouts), barcode checksums, consumption calculator. |
 | `data.FoodDatabaseAssetsTest` | Real bundled assets: ≥ 1,500 foods, manifest integrity, schema, bounds, sources, uniqueness. |
 | `data.ProvidersTest` (MockWebServer) | Open Food Facts & USDA parsing, error handling, discovery fallback and sanitisation. |
+| `data.DataExporterTest` | JSON backup contents, ordering/rounding, omitted nulls and USDA key, empty-data export, file naming. |
 | `android.AppFlowTest` (Robolectric) | Real assets → Room seeding, FTS, search, custom foods, diary snapshot/portion edits, weights, water, preferences. |
 | `android.DiscoveryFlowTest` (Robolectric) | Request queueing, sanitisation, cooldowns, failure backoff, disabled-mode behaviour, WorkManager setup. |
 
@@ -258,7 +264,7 @@ Release history is on the [Releases](https://github.com/SacVarg/LeanTrack/releas
 - **Not medical advice**: LeanTrack is a general wellness tool, not a medical device. It does not diagnose or treat any condition. Consult a qualified professional before major dietary changes, especially during pregnancy/breastfeeding, under 18, or with a medical condition.
 - **Online providers depend on third parties**: Open Food Facts is crowd-sourced and may have incomplete or outdated labels; USDA coverage is strongest for US foods. Both require internet access and may be rate-limited or unavailable; local data is not affected.
 - **Text recognition accuracy**: label OCR works well on clean, printed English nutrition panels; blurred, curved, multilingual or handwritten labels may need manual correction. Every scanned field is editable.
-- **No sensor/health-connect integration**: weight and water are entered manually (or from the scanner); there is no Google Fit/Health Connect sync, and no export/backup in this version. Deleting the app removes all data.
+- **No sensor/health-connect integration**: weight and water are entered manually (or from the scanner); there is no Google Fit/Health Connect sync. Personal data can be exported to a JSON file from Profile & settings, but importing a backup is not supported in this version. Deleting the app removes all local data.
 - **Language**: the UI and food names are in English; Indian regional names are stored as romanised aliases, not native scripts.
 - **Database freshness**: the bundled dataset is a snapshot generated on 2027-01-01 (dataset version 1). It can be regenerated offline with `tools/db/`; in-app dataset downloads are not implemented.
 - **Barcode coverage**: only packaged products in the offline DB or found online resolve; otherwise the app guides you to create a custom food.
@@ -274,4 +280,4 @@ Data sources are attributed in-app and in [`tools/db/README.md`](tools/db/README
 
 ## Licence
 
-App source code: MIT. Bundled datasets remain under their respective licences (see the table above); Open Food Facts data is ODbL 1.0.
+App source code: MIT. (Export format: `leantrack-backup` schema v1.) Bundled datasets remain under their respective licences (see the table above); Open Food Facts data is ODbL 1.0.

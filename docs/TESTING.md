@@ -22,9 +22,10 @@ LeanTrack has three layers of automated checks, all run in CI on every push and 
 | `scanner.ConsumptionCalculatorTest` | 7 | Serving/gram/ml/pack-fraction calculations. |
 | `scanner.BarcodeValidatorTest` | 5 | EAN/UPC normalisation and checksum validation. |
 | `data.ProvidersTest` | 5 | Open Food Facts and USDA parsing via MockWebServer, plausibility rejection, provider fallback, `DiscoveryService` sanitisation. |
+| `data.DataExporterTest` | 3 | JSON backup format: schema/version, ordering, 2-decimal rounding, omitted nulls, skipped zero-water days, preferences without the USDA key, empty data, file naming. |
 | `data.FoodDatabaseAssetsTest` | 10 | **Real bundled assets**: manifest integrity, ≥ 1,500 foods, per-source minimums, schema and non-negative/bounded nutrient values, calorie plausibility (≤ 910 kcal/100 g for pure oils), serving validity, traceable source/source URL/ID, unique IDs and names, alias collisions, Kerala coverage, lookup smoke tests (`idli`, `appam`, `puttu`). |
 
-Total pure-JVM: **100 tests**.
+Total pure-JVM: **103 tests**.
 
 ### Robolectric integration tests
 

@@ -184,6 +184,9 @@ class AppViewModel(val container: AppContainer) : ViewModel() {
 
     val waterToday: Flow<Int> get() = container.progressRepository.observeWater(LocalDate.now().toEpochDay())
 
+    /** JSON backup of all user data; the caller chooses where to write it. */
+    suspend fun exportBackup(): String = container.exportBackupJson()
+
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

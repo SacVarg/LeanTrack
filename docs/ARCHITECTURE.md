@@ -25,6 +25,7 @@ data/
   db/          Room entities, DAOs, LeanTrackDatabase, FtsIndex
   prefs/       UserPreferences (DataStore): profile, onboarding, settings, search history, custom foods
   seed/        FoodAssetSeeder: assets/nutrition/*.json → Room + FTS
+  export/      DataExporter: JSON backup of profile, diary, weights, water, custom foods, settings
   remote/      NutritionProvider, OpenFoodFactsProvider, UsdaFoodDataProvider, DiscoveryService
   work/        FoodDiscoveryWorker + DiscoveryScheduler
 fitness/       EnergyCalculator, WeightTrendAnalyzer, InsightEngine      (pure Kotlin)
@@ -153,6 +154,10 @@ Providers implement `NutritionProvider` and throw `IOException` on network/serve
 3. **Label capture** — `ImageCapture` to a cache file → EXIF rotation applied → interactive crop (four draggable corners over the bitmap) → on-device ML Kit text recognition → `NutritionLabelParser` extracts product name, basis, serving size, energy (kcal/kJ), protein, carbs, fat, saturated fat, fibre, sugars, sodium/salt, with warnings for ambiguous fields.
 4. **Review** — `LabelReview` pre-fills every field for editing, shows parser warnings, lets the user pick a portion (servings, grams, ml, or fraction of pack) and uses `ConsumptionCalculator` to compute the nutrition for that portion.
 5. **Save** — creates a custom food (per 100 g/ml), optionally adds the computed portion to the selected meal and date, then returns to the diary. Scratch bitmaps live only in the in-memory `ScanSession` and the cache directory.
+
+## 10b. Data export
+
+Profile & settings → **Back up your data** launches Android's `CreateDocument("application/json")` picker with a date-stamped name (`leantrack-backup-YYYY-MM-DD.json`). `AppContainer.exportBackupJson()` snapshots the profile and settings from DataStore plus diary entries, weights, water rows and custom foods from Room, and `DataExporter` (pure Kotlin) maps them to a schema-versioned `leantrack-backup` JSON document with pretty printing, ISO dates, 2-decimal rounding and nulls omitted. The optional USDA API key and scan images are deliberately excluded. The UI writes the bytes to the user-chosen URI only; there is no network call and no built-in cloud destination. Import is not implemented in v1.1.0.
 
 ## 11. UI layer
 

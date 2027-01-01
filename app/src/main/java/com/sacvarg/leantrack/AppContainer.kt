@@ -4,6 +4,9 @@ import android.app.Application
 import android.graphics.Bitmap
 import com.sacvarg.leantrack.data.db.FtsIndex
 import com.sacvarg.leantrack.data.db.LeanTrackDatabase
+import com.sacvarg.leantrack.data.db.toDomain
+import com.sacvarg.leantrack.data.export.BackupSnapshot
+import com.sacvarg.leantrack.data.export.DataExporter
 import com.sacvarg.leantrack.data.prefs.UserPreferences
 import com.sacvarg.leantrack.data.remote.DiscoveryService
 import com.sacvarg.leantrack.data.remote.OpenFoodFactsProvider
@@ -20,6 +23,7 @@ import com.sacvarg.leantrack.search.FoodSearchEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -80,5 +84,25 @@ class AppContainer(private val app: Application) {
 
     init {
         appScope.launch { foodRepository.ensureSeeded() }
+    }
+
+    /**
+     * Reads all user-owned data from Room and DataStore and serialises it as a JSON backup.
+     * The optional USDA API key and scan images are intentionally excluded.
+     */
+    suspend fun exportBackupJson(): String {
+        val settings = prefs.getSettings()
+        val snapshot = BackupSnapshot(
+            appVersion = BuildConfig.VERSION_NAME,
+            exportedAtMillis = System.currentTimeMillis(),
+            profile = prefs.getProfile(),
+            diary = diaryRepository.observeAllEntries().first(),
+            weights = progressRepository.getWeights(),
+            water = database.waterDao().getAll().map { it.dateEpochDay to it.ml },
+            customFoods = database.foodDao().getCustomFoods().map { it.toDomain() },
+            themeMode = settings.themeMode,
+            discoveryEnabled = settings.discoveryEnabled,
+        )
+        return DataExporter.toJson(snapshot)
     }
 }

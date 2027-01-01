@@ -33,6 +33,9 @@ interface FoodDao {
     @Query("SELECT * FROM foods WHERE origin != 'SEED' ORDER BY createdAt DESC")
     fun observeUserFoods(): Flow<List<FoodEntity>>
 
+    @Query("SELECT * FROM foods WHERE origin = 'CUSTOM' ORDER BY createdAt ASC")
+    suspend fun getCustomFoods(): List<FoodEntity>
+
     @Query("SELECT * FROM foods WHERE lastSelectedAt IS NOT NULL ORDER BY lastSelectedAt DESC LIMIT :limit")
     fun observeRecentlyUsed(limit: Int = 12): Flow<List<FoodEntity>>
 
@@ -137,6 +140,9 @@ interface WaterDao {
 
     @Query("SELECT * FROM water_logs WHERE dateEpochDay = :day LIMIT 1")
     suspend fun getForDay(day: Long): WaterLogEntity?
+
+    @Query("SELECT * FROM water_logs ORDER BY dateEpochDay ASC")
+    suspend fun getAll(): List<WaterLogEntity>
 }
 
 @Dao

@@ -1,5 +1,7 @@
 package com.sacvarg.leantrack.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Storage
@@ -24,14 +27,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sacvarg.leantrack.BuildConfig
 import com.sacvarg.leantrack.core.model.ThemeMode
+import com.sacvarg.leantrack.data.export.DataExporter
 import com.sacvarg.leantrack.data.seed.SeedState
 import com.sacvarg.leantrack.ui.AppViewModel
 import com.sacvarg.leantrack.ui.components.ChipGroup
@@ -40,6 +46,7 @@ import com.sacvarg.leantrack.ui.components.PrimaryButton
 import com.sacvarg.leantrack.ui.components.SectionCard
 import com.sacvarg.leantrack.ui.components.TextInputField
 import com.sacvarg.leantrack.ui.util.Format
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(vm: AppViewModel) {
@@ -242,6 +249,58 @@ fun ProfileScreen(vm: AppViewModel) {
         }
 
         item {
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            var exportMessage by remember { mutableStateOf<String?>(null) }
+            val exportLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument(DataExporter.MIME_TYPE)
+            ) { uri ->
+                if (uri != null) {
+                    scope.launch {
+                        val result = runCatching {
+                            val json = vm.exportBackup()
+                            context.contentResolver.openOutputStream(uri)?.use { out ->
+                                out.write(json.toByteArray(Charsets.UTF_8))
+                            } ?: error("Could not open the chosen file")
+                        }
+                        exportMessage = if (result.isSuccess) {
+                            "Backup saved. Keep the file somewhere safe — it contains your personal data."
+                        } else {
+                            "Export failed: ${result.exceptionOrNull()?.message ?: "unknown error"}"
+                        }
+                    }
+                }
+            }
+            SectionCard(
+                title = "Back up your data",
+                subtitle = "Export profile, diary, weigh-ins, water and custom foods as a JSON file",
+            ) {
+                Text(
+                    "Choose where to save a readable JSON copy of your LeanTrack data using Android's file picker. Nothing is uploaded. The export never includes your optional USDA API key or scan images, and it is not encrypted — store it securely and delete it when no longer needed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                PrimaryButton(
+                    text = "Export data (JSON)",
+                    onClick = {
+                        exportMessage = null
+                        exportLauncher.launch(DataExporter.fileName())
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                exportMessage?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(Icons.Outlined.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 1.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+
+        item {
             SectionCard(title = "Privacy") {
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 2.dp))
@@ -253,7 +312,7 @@ fun ProfileScreen(vm: AppViewModel) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            "Deleting the app removes all local data. Export/backup is not included in this version.",
+                            "Deleting the app removes all local data. You can export your own data to a JSON file at any time — it is written only to the location you choose.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
