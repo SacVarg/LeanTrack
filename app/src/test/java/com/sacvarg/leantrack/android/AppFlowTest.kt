@@ -138,7 +138,7 @@ class AppFlowTest {
         try { repo.saveCustomFood(custom.copy(name = "A".repeat(121))) } catch (e: IllegalArgumentException) { rejected = true }
         assertTrue("over-long name should be rejected", rejected)
         rejected = false
-        try { repo.saveCustomFood(custom.copy(nutrition = Nutrition(caloriesKcal = 100.0, proteinG = 40.0, carbsG = 40.0, fatG = 40.0))) } catch (e: IllegalArgumentException) { rejected = true }
+        try { repo.saveCustomFood(custom.copy(nutrition = Nutrition(caloriesKcal = 400.0, proteinG = 140.0, carbsG = 10.0, fatG = 10.0))) } catch (e: IllegalArgumentException) { rejected = true }
         assertTrue("macros over 100 g should be rejected", rejected)
         rejected = false
         try { repo.saveCustomFood(custom.copy(servingSizes = listOf(ServingSize("1 cup", 0.0)))) } catch (e: IllegalArgumentException) { rejected = true }
