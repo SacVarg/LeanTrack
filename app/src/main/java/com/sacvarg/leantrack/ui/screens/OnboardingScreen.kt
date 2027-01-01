@@ -176,7 +176,15 @@ fun OnboardingScreen(vm: AppViewModel) {
                             SectionCard(title = "Live preview") { PlanPreviewCard(draft) }
                         }
                         else -> {
-                            Text("Your fat-loss plan", style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                when (profile?.goalDirection) {
+                                    com.sacvarg.leantrack.core.model.GoalDirection.LOSE -> "Your fat-loss plan"
+                                    com.sacvarg.leantrack.core.model.GoalDirection.GAIN -> "Your lean-gain plan"
+                                    com.sacvarg.leantrack.core.model.GoalDirection.MAINTAIN -> "Your maintenance plan"
+                                    null -> "Your plan"
+                                },
+                                style = MaterialTheme.typography.headlineMedium,
+                            )
                             if (profile == null) {
                                 Text("Please go back and check your details.", color = MaterialTheme.colorScheme.error)
                             } else {
@@ -208,7 +216,7 @@ private fun WelcomeStep() {
         }
         Spacer(Modifier.height(16.dp))
         Text("LeanTrack", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Text("Sustainable fat loss, built for Indian kitchens", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Sustainable nutrition, built for Indian kitchens", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(22.dp))
         FeatureRow(Icons.Outlined.Restaurant, "2,500+ foods, offline", "Idli, dosa, porotta, thoran, biryani, packaged labels and more — with sources and confidence on every entry.")
         FeatureRow(Icons.Outlined.AutoAwesome, "A plan that adapts", "Calories, protein and a realistic timeline — recalculated from your 7-day weight trend every two weeks.")
@@ -244,6 +252,29 @@ private fun FeatureRow(icon: ImageVector, title: String, body: String) {
 
 @Composable
 private fun FinalPlanSummary(profile: com.sacvarg.leantrack.core.model.UserProfile, plan: com.sacvarg.leantrack.core.model.EnergyPlan) {
+    if (plan.direction != com.sacvarg.leantrack.core.model.GoalDirection.MAINTAIN) {
+        SectionCard(title = "Your goal vs LeanTrack's recommendation") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SummaryLine(
+                    label = "Your desired pace",
+                    value = "${Format.oneDecimal(plan.requestedPaceKgPerWeek)} kg/week",
+                    sub = "Theoretical ${kotlin.math.abs(plan.desiredDeficitKcal).roundToInt()} kcal/day ${if (plan.direction == com.sacvarg.leantrack.core.model.GoalDirection.LOSE) "deficit" else "surplus"} · desired target ${plan.desiredTargetKcal.roundToInt()} kcal",
+                )
+                SummaryLine(
+                    label = "App's safe plan",
+                    value = "${Format.oneDecimal(plan.effectivePaceKgPerWeek)} kg/week",
+                    sub = "Recommended safe target ${plan.recommendedTargetKcal.roundToInt()} kcal/day · ${plan.safetyStatus.label}",
+                )
+                if (plan.safetyStatus != com.sacvarg.leantrack.core.model.SafetyStatus.SAFE) {
+                    Text(
+                        "Your slider selection is kept as ${Format.oneDecimal(plan.requestedPaceKgPerWeek)} kg/week; nothing was changed silently. The plan below uses the safer effective pace.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+            }
+        }
+    }
     SectionCard(title = "Daily targets") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SummaryLine("Calories", "${plan.targetKcal.roundToInt()} kcal", "maintenance ${plan.maintenanceKcal.roundToInt()} kcal")

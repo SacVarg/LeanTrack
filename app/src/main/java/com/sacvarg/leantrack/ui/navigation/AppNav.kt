@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Home
@@ -44,6 +45,7 @@ import com.sacvarg.leantrack.core.model.MealType
 import com.sacvarg.leantrack.ui.AppViewModel
 import com.sacvarg.leantrack.ui.MainTab
 import com.sacvarg.leantrack.ui.screens.DiaryScreen
+import com.sacvarg.leantrack.ui.screens.FoodCalorieCalculatorScreen
 import com.sacvarg.leantrack.ui.screens.HomeScreen
 import com.sacvarg.leantrack.ui.screens.OnboardingScreen
 import com.sacvarg.leantrack.ui.screens.PlanScreen
@@ -59,6 +61,8 @@ object Routes {
     const val SEARCH = "search/{date}/{meal}"
     const val CUSTOM_FOOD = "customFood"
     const val SCANNER = "scanner"
+    const val CALCULATOR = "calculator"
+    const val CALCULATOR_SCAN = "calculator/scan"
 
     fun search(date: LocalDate, meal: MealType): String = "search/${date.toEpochDay()}/${meal.key}"
     fun searchToday(meal: MealType): String = search(LocalDate.now(), meal)
@@ -117,6 +121,7 @@ private fun MainNavHost(vm: AppViewModel) {
                 onAddFood = { date, meal -> navController.navigate(Routes.search(date, meal)) },
                 onOpenSearch = { date, meal -> navController.navigate(Routes.search(date, meal)) },
                 onOpenScanner = { navController.navigate(Routes.SCANNER) },
+                onOpenCalculator = { navController.navigate(Routes.CALCULATOR) { launchSingleTop = true } },
             )
         }
         composable(
@@ -144,6 +149,9 @@ private fun MainNavHost(vm: AppViewModel) {
                 onOpenScanner = {
                     navController.navigate(Routes.SCANNER) { launchSingleTop = true }
                 },
+                onOpenCalculator = {
+                    navController.navigate(Routes.CALCULATOR) { launchSingleTop = true }
+                },
             )
         }
         composable(Routes.CUSTOM_FOOD) {
@@ -169,6 +177,30 @@ private fun MainNavHost(vm: AppViewModel) {
                 },
             )
         }
+        composable(Routes.CALCULATOR) {
+            FoodCalorieCalculatorScreen(
+                vm = vm,
+                onBack = { navController.popBackStack() },
+                onOpenScan = { navController.navigate(Routes.CALCULATOR_SCAN) { launchSingleTop = true } },
+                onOpenDiary = {
+                    vm.selectTab(MainTab.DIARY)
+                    navController.popBackStack(Routes.MAIN, inclusive = false)
+                },
+            )
+        }
+        composable(Routes.CALCULATOR_SCAN) {
+            ScannerScreen(
+                vm = vm,
+                calculatorMode = true,
+                onBack = { navController.popBackStack() },
+                onOpenCustom = {
+                    vm.container.scanSession.calculatorManual = true
+                    navController.popBackStack()
+                },
+                onLogged = {},
+                onCalculatorDone = { navController.popBackStack() },
+            )
+        }
     }
 }
 
@@ -178,6 +210,7 @@ private fun MainScreen(
     onAddFood: (LocalDate, MealType) -> Unit,
     onOpenSearch: (LocalDate, MealType) -> Unit,
     onOpenScanner: () -> Unit,
+    onOpenCalculator: () -> Unit,
 ) {
     val tab by vm.selectedTab.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
@@ -219,6 +252,7 @@ private fun MainScreen(
                     onAddFood = { meal -> onAddFood(today, meal) },
                     onOpenSearch = { onOpenSearch(today, MealType.suggestedForHour(java.time.LocalTime.now().hour)) },
                     onOpenScanner = onOpenScanner,
+                    onOpenCalculator = onOpenCalculator,
                 )
                 MainTab.DIARY -> DiaryScreen(
                     vm = vm,

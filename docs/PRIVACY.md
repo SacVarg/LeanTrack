@@ -11,7 +11,7 @@ LeanTrack is designed so that your personal data never leaves your phone.
 | Custom foods and scanned products | Room database, app-private storage | **No** |
 | Theme, discovery toggle, optional USDA key override, last adjustment day | DataStore, app-private storage | **No** |
 | Food database (2,509 foods) | Bundled read-only assets, copied to Room on first launch | **No** |
-| Label photos during scanning | In-memory bitmap / app cache directory, cleared after the flow | **No** — OCR runs fully on-device via bundled ML Kit |
+| Label photos during scanning (scanner and Food Calorie Calculator) | In-memory bitmap / app cache directory, cleared after the flow | **No** — OCR runs fully on-device via bundled ML Kit |
 | Optional JSON export (on request) | Written only to the file/location you choose via Android's file picker | **No** — nothing is uploaded; the file is not encrypted and excludes the USDA API key and scan images |
 | Search terms / barcodes (only when online discovery is ON) | Sent to Open Food Facts and (if configured) USDA FoodData Central | **Yes — only the search term or barcode** |
 | Public food results returned by providers | Stored locally in Room with source attribution | n/a |

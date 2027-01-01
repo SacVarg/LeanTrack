@@ -30,7 +30,7 @@ data/
   work/        FoodDiscoveryWorker + DiscoveryScheduler
 fitness/       EnergyCalculator, WeightTrendAnalyzer, InsightEngine      (pure Kotlin)
 search/        FoodSearchEngine, SearchText                               (pure Kotlin)
-scanner/       BarcodeValidator, NutritionLabelParser, ConsumptionCalculator (pure Kotlin)
+scanner/       BarcodeValidator, NutritionLabelParser, ConsumptionCalculator, FoodCalculator (pure Kotlin)
 core/model/    Domain models shared across layers (Food, UserProfile, EnergyPlan, DiaryEntry, …)
 ```
 
@@ -100,14 +100,17 @@ Search results are filtered by category and sorted in memory (`RELEVANCE`, `NAME
 
 1. **BMR** — Mifflin–St Jeor: `10·kg + 6.25·cm − 5·age + (5 male / −161 female)`.
 2. **TDEE** — BMR × activity factor (sedentary → very active).
-3. **Target** — pace (kg/week) × 7,700 kcal / 7 days. `LOSE`: deficit capped at 25 % of TDEE and target floored at 1,200 (female) / 1,500 (male) kcal; `GAIN`: surplus capped at 15 %; `MAINTAIN`: TDEE. Rounded to nearest 10 kcal.
-4. **Macros** — protein = factor g/kg (diet preference), fat = fraction of target calories, carbs = remaining calories. Minimum protein/fat guardrails applied.
-5. **Supporting targets** — fibre 14 g/1,000 kcal; saturated fat limit 10 % kcal / 9; added sugar limit 10 % kcal / 4; sodium 2,000 mg; water 35 ml/kg clamped 1,500–4,500 ml rounded to 50 ml.
-6. **Timeline** — weight difference ÷ effective pace → weeks → target date.
-7. **Warnings** — aggressive pace, capped pace, floor applied, BMI outside healthy range, goal BMI beyond healthy range, under-18 guidance, etc.
-8. **Adaptive adjustment** — `profile.calorieAdjustment` (± up to 400 kcal) is added to the formula target by the plan builder, with the calorie floor still enforced.
+3. **Weekly target options** — fat loss offers `0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0` kg/week (`WEEKLY_PACE_OPTIONS`), with `PaceIntensity` bands Gradual 0.1–0.3, Moderate 0.4–0.6, Fast 0.7–1.0, Aggressive >1.0. Gain options stay 0.1–0.5 kg/week. `dailyDeficitForPace(pace) = pace × 7,700 / 7`.
+4. **Desired vs recommended** — the exact selected pace is preserved as `requestedPaceKgPerWeek` (never silently rewritten). `desiredTargetKcal` / `desiredDeficitKcal` show the theoretical goal at that pace. `maxSafePaceKgPerWeek` applies the 1 % of body-weight/week guideline capped at 1.0 kg/week; `recommendedSafePaceKgPerWeek`, `recommendedTargetKcal`, `percentBodyWeightPerWeek`, `safetyStatus` (`SAFE` / `CAUTION` / `UNSAFE`) and `refused` describe LeanTrack's safer recommendation.
+5. **Refusal rules** — for fat loss, the plan refuses any deficit (`refused = true`, effective pace 0, target = maintenance) when age < 18, current BMI < 18.5, or goal BMI < 18.5; warnings explain why and, for an underweight goal, show the minimum healthy weight for the user's height.
+6. **Target** — `LOSE`: effective pace limited to the safe max, deficit capped at 25 % of TDEE, and target floored at 1,200 (female) / 1,500 (male) kcal; `GAIN`: surplus capped at 15 % and recommendations above 0.5 kg/week flagged; `MAINTAIN`: TDEE. Rounded to nearest 10 kcal.
+7. **Macros** — protein = factor g/kg (diet preference), fat = fraction of target calories, carbs = remaining calories. Minimum protein/fat guardrails applied.
+8. **Supporting targets** — fibre 14 g/1,000 kcal; saturated fat limit 10 % kcal / 9; added sugar limit 10 % kcal / 4; sodium 2,000 mg; water 35 ml/kg clamped 1,500–4,500 ml rounded to 50 ml.
+9. **Timeline** — weight difference ÷ effective pace → weeks → target date.
+10. **Warnings** — aggressive pace (>1.0 kg/week) not auto-recommended, above-1 % guideline with milder safe target, fast-pace caution, gain >0.5 kg/week, deficit/surplus cap, floor applied, BMI/goal-BMI checks, age ≥65/under-18 guidance, adaptive adjustment note.
+11. **Adaptive adjustment** — `profile.calorieAdjustment` (± up to 400 kcal) is added to the formula target by the plan builder, with the calorie floor still enforced.
 
-All constants live in `EnergyCalculator` and are documented in the Plan screen's “How this is calculated” card.
+All constants live in `EnergyCalculator` and are documented in the Plan screen's “How this is calculated” card. `ProfileDraft.toProfileOrNull` preserves the selected pace (0–2) instead of clamping; `PaceFields` (shared by onboarding, Plan and Profile) renders a discrete 13-option slider, selected-pace/intensity card, daily kcal and body-weight % readout, band legend, safety banners, a refusal hint, and a one-tap “Use recommended … kg/week” action while leaving the user's slider untouched unless tapped.
 
 ## 7. Weight trend & adaptive feedback (`WeightTrendAnalyzer`)
 
@@ -151,18 +154,31 @@ Providers implement `NutritionProvider` and throw `IOException` on network/serve
 
 1. `ScannerScreen` hosts a CameraX `PreviewView` with `ImageAnalysis` (barcode) and `ImageCapture`, bound to the lifecycle by `CameraBinder`; torch toggle; manual barcode entry; gallery pick (`PickVisualMedia`).
 2. **Barcode** — ML Kit returns a raw value → `BarcodeValidator` checksum/length check → offline lookup by barcode → if not found and discovery enabled, OFF barcode lookup → else pre-fill custom food entry.
-3. **Label capture** — `ImageCapture` to a cache file → EXIF rotation applied → interactive crop (four draggable corners over the bitmap) → on-device ML Kit text recognition → `NutritionLabelParser` extracts product name, basis, serving size, energy (kcal/kJ), protein, carbs, fat, saturated fat, fibre, sugars, sodium/salt, with warnings for ambiguous fields.
+3. **Label capture** — `ImageCapture` to a cache file → EXIF rotation applied → interactive crop (four draggable corners over the bitmap; rotate/retake supported) → on-device ML Kit text recognition → `NutritionLabelParser` extracts product name, basis, serving size, servings per pack, net quantity, energy (kcal/kJ), protein, carbs, fat, saturated fat, trans fat, fibre, total/added sugars, sodium/salt, with warnings and `uncertainFields` for missing/unusual values, energy mismatch, dual columns or unreadable scans. Raw nullable values live in `ParsedLabel.detectedNutrients` (null = not found, 0 = declared zero) so the calculator can distinguish missing from zero without changing the `Nutrition`/Room schema.
 4. **Review** — `LabelReview` pre-fills every field for editing, shows parser warnings, lets the user pick a portion (servings, grams, ml, or fraction of pack) and uses `ConsumptionCalculator` to compute the nutrition for that portion.
 5. **Save** — creates a custom food (per 100 g/ml), optionally adds the computed portion to the selected meal and date, then returns to the diary. Scratch bitmaps live only in the in-memory `ScanSession` and the cache directory.
+6. **Calculator scan mode** — `ScannerScreen(calculatorMode = true)` runs the same capture/crop/OCR pipeline but hands the `ParsedLabel` and cropped bitmap to `ScanSession.calculatorLabel`/`calculatorBitmap` and pops back to `FoodCalorieCalculatorScreen`, which opens the editable results view; the Manual side button returns a manual-entry flag instead. Gallery uploads and crop/retake work identically in both modes.
+
+## 10c. Food Calorie Calculator (`FoodCalculator` + `FoodCalorieCalculatorScreen`)
+
+`FoodCalculator` is a pure-Kotlin engine with nullable `NutrientValues` (null stays missing, 0 stays zero) and one canonical `CalorieProduct` holding a single normalized per-100 source plus derived per-serving/per-package records, serving/package weights and metadata (`EnergySource`, confidence, warnings, `uncertainFields`, original OCR text).
+
+- **Entry builders**: `fromParsedLabel` (uses `detectedNutrients`, preserves kJ source and dual-column warnings, converts per-serving only with a serving weight and per-pack only with package weight, flags missing size/weight), `fromFood` (offline/online DB per-100 values and named serving sizes), `fromManual` (per 100 g/ml, per serving or per pack; kcal or kJ; all macros and optional nutrients; serving/package fields).
+- **Energy rule**: `resolveEnergy` prefers declared kcal when `isDeclaredEnergyCredible` (0–900 kcal per 100, within 40 % of the 4/4/9 macro estimate when all three macros exist); missing or implausible energy falls back to the macro estimate, sets `EnergySource.ESTIMATED_FROM_MACROS`, `isEstimate = true` and adds a warning/uncertainty flag. kJ converts with `4.184 kJ/kcal` and is marked `CONVERTED_FROM_KJ`.
+- **Formulas**: `caloriesFrom100g(kcalPer100, g)`, `caloriesFromServing(kcalPerServing, servings)`, `caloriesFromPackage(kcalPer100, packGrams, fraction)`, `gramsFor`, `calculateConsumedMacros`, `calculateConsumedCalories`, `summarize`, `withPackageWeight`, `withServingWeight`, `per100Nutrition`. Per-serving and per-100 columns are never added together: per-serving presets use the declared per-serving record when present, otherwise the per-100 source scaled by serving weight; gram/ml/custom amounts use per-100 scaled; package fractions use declared per-package or per-100 × package weight. Missing serving/package weight stays null and the UI asks for it.
+- **Consumption options**: entire pack, 1/2 pack, 1/3 pack, 1 serving, 1/2 serving, or custom g/ml or servings. `summarize` returns consumed macros/calories, consumed grams/servings, remaining grams/calories/fraction, and rejects zero/negative/non-finite amounts. Remaining values are clamped at zero when more than one pack is entered, and the UI notes the portion exceeds a whole pack.
+- **Results UI**: three sections — Entire product, Per serving, Your consumption with live recalculation; nutrient grids show protein/carbs/fat, fibre/total sugar/added sugar, saturated/trans fat/sodium; uncertain fields are highlighted in the edit form; original label photo + OCR text are viewable both on results and in edit mode; infection warnings and confidence/Estimate pills are shown. Source label, confidence and energy source are always visible.
+- **Diary integration**: optional meal picker + confirmation dialog. Only on confirmation, `per100Nutrition(product)` builds a per-100 snapshot, the product is saved as a custom food (`saveCustomFood`, method `Calculated in Food Calorie Calculator; user confirmed consumed portion`), and `DiaryRepository.addFood` logs only the consumed grams/ml with `servingLabel`/`servingCount`. Logging requires a known serving/package weight so grams/ml are unambiguous; otherwise the UI explains what is missing. Nothing is logged automatically (including never the whole pack unless explicitly chosen and confirmed).
+- **Offline-first search**: searches `FoodRepository.search` over the offline database; if no match and online discovery is enabled, shows the existing `DiscoveryRepository.requestDiscovery` online action/status and refreshes results when the background worker completes. No personal data is sent.
 
 ## 10b. Data export
 
-Profile & settings → **Back up your data** launches Android's `CreateDocument("application/json")` picker with a date-stamped name (`leantrack-backup-YYYY-MM-DD.json`). `AppContainer.exportBackupJson()` snapshots the profile and settings from DataStore plus diary entries, weights, water rows and custom foods from Room, and `DataExporter` (pure Kotlin) maps them to a schema-versioned `leantrack-backup` JSON document with pretty printing, ISO dates, 2-decimal rounding and nulls omitted. The optional USDA API key and scan images are deliberately excluded. The UI writes the bytes to the user-chosen URI only; there is no network call and no built-in cloud destination. Import is not implemented in v1.1.0.
+Profile & settings → **Back up your data** launches Android's `CreateDocument("application/json")` picker with a date-stamped name (`leantrack-backup-YYYY-MM-DD.json`). `AppContainer.exportBackupJson()` snapshots the profile and settings from DataStore plus diary entries, weights, water rows and custom foods from Room, and `DataExporter` (pure Kotlin) maps them to a schema-versioned `leantrack-backup` JSON document with pretty printing, ISO dates, 2-decimal rounding and nulls omitted. The optional USDA API key and scan images are deliberately excluded. The UI writes the bytes to the user-chosen URI only; there is no network call and no built-in cloud destination. Import is not implemented in v1.2.0.
 
 ## 11. UI layer
 
 - `LeanTrackRoot` switches between splash, onboarding and the main scaffold based on `onboardingComplete` and seed state.
-- `MainNavHost` hosts `main` (5 tabs: Home, Diary, Progress, Plan, Profile), `search/{date}/{meal}`, `scanner`, `customFood`. The selected tab and selected diary date are saved state.
+- `MainNavHost` hosts `main` (5 tabs: Home, Diary, Progress, Plan, Profile), `search/{date}/{meal}`, `scanner`, `customFood`, `calculator`, `calculator/scan`. The selected tab and selected diary date are saved state. Calculator entry points live on the Home quick action and the Search top bar; `ScanSession` carries the scan result back when the calculator route resumes.
 - A single `AppViewModel` exposes `StateFlow`s built from repository/preference flows and `viewModelScope` actions; screens are stateless where possible and collect with `collectAsStateWithLifecycle`.
 - Theme: custom Material 3 palette (forest green primary, warm accent, semantic macro colours), light/dark schemes and dynamic system dark-mode support; `settings.themeMode` drives it.
 - Charts are hand-drawn Compose `Canvas` composables (`LineChart`, `BarChart`, `Sparkline`) with no third-party chart library.

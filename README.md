@@ -1,6 +1,6 @@
 # LeanTrack
 
-**LeanTrack** is a privacy-friendly, offline-first Android app for sustainable fat loss, built for Indian — and especially Kerala — kitchens. It pairs a transparent calorie/macro plan with a 2,509-food offline nutrition database, fast fuzzy search, an on-device nutrition-label scanner, a daily diary, weight-trend analytics and adaptive (but always user-approved) plan adjustments.
+**LeanTrack** is a privacy-friendly, offline-first Android app for sustainable fat loss, built for Indian — and especially Kerala — kitchens. It pairs a transparent calorie/macro plan with a 2,509-food offline nutrition database, fast fuzzy search, an on-device nutrition-label scanner, a standalone Food Calorie Calculator (whole pack, per serving and your portion), a daily diary, weight-trend analytics and adaptive (but always user-approved) plan adjustments.
 
 No account. No ads. No analytics. No personal data leaves the device.
 
@@ -30,8 +30,11 @@ Every push to `main` also uploads an APK artifact from the **Actions** tab (`Lea
 
 ### Onboarding & plan
 - Five-step onboarding: about you (name, sex, age, height, weight), routine (activity level), goal weight & pace, diet style (vegetarian / eggetarian / non-vegetarian / vegan), and a live plan preview.
-- **Mifflin–St Jeor** resting energy, activity-adjusted maintenance (TDEE), and a pace-based deficit or surplus (1 kg ≈ 7,700 kcal).
-- **Safety guardrails**: deficit capped at 25 % of TDEE, surplus capped at 15 %, daily calories never below a sex-specific floor (1,200 kcal female / 1,500 kcal male), target rounded to the nearest 10 kcal, and visible warnings when a goal is aggressive or BMI is outside the healthy range.
+- **Mifflin–St Jeor** resting energy, activity-adjusted maintenance (TDEE), and a pace-based deficit or surplus (1 kg ≈ 7,700 kcal; daily deficit = weekly target × 7,700 ÷ 7).
+- **Weekly target scale (fat loss)**: 13 discrete options — 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5 and 2.0 kg/week — grouped into intensity bands: Gradual 0.1–0.3, Moderate 0.4–0.6, Fast 0.7–1.0 and Aggressive above 1.0. Gain options stay conservative at 0.1–0.5 kg/week.
+- **Propagation**: the exact selected pace is saved from onboarding into the profile, shown and editable in Onboarding, Plan and Profile, restored from DataStore on restart, and drives the calorie plan. It is never silently clamped or rewritten.
+- **Safety guardrails**: deficit capped at 25 % of TDEE, surplus capped at 15 %, daily calories never below a sex-specific floor (1,200 kcal female / 1,500 kcal male), target rounded to the nearest 10 kcal. The plan separates your **desired goal** (selected pace and theoretical target) from LeanTrack's **recommended safe target** (1 % of body weight/week, max 1.0 kg/week), warns on Fast pace, and refuses a fat-loss deficit for under-18s, a current BMI below 18.5 or a goal BMI below 18.5 while keeping maintenance. You can apply the safer recommendation with one tap; the slider value stays visible and unchanged otherwise.
+- The pace slider is rendered in Onboarding, Plan and Profile with a prominent selected-pace card, daily kcal and % body-weight/week readout, band legend, safety banners and a minimum-healthy-weight hint.
 - **Macro & limit targets**: protein by diet preference, fat as a share of calories, carbs by difference, fibre 14 g per 1,000 kcal, added-sugar and saturated-fat limits under 10 % of energy, sodium under 2,000 mg, water 35 ml/kg (clamped 1.5–4.5 L).
 - Full methodology is shown in-app on the **Plan** tab — no black boxes.
 
@@ -64,8 +67,23 @@ Every push to `main` also uploads an APK artifact from the **Actions** tab (`Lea
 ### Barcode & nutrition-label scanner
 - CameraX preview with ML Kit **on-device** barcode scanning (torch toggle, manual barcode fallback, gallery image pick).
 - Barcode lookup order: offline database → Open Food Facts (when online discovery is enabled) → guided custom-food entry.
-- Nutrition-label scanning: capture or pick an image, drag the four corners to crop the label, run on-device ML Kit text recognition, parse the label with a dedicated parser (`NutritionLabelParser`) that handles Indian and international label layouts (per 100 g/ml, per serving, kJ/kcal, salt → sodium, saturated fat, sugars, fibre), then review and correct every field before saving.
+- Nutrition-label scanning: capture or pick an image, drag the four corners to crop the label, rotate or retake, run on-device ML Kit text recognition, parse the label with a dedicated parser (`NutritionLabelParser`) that handles Indian and international label layouts (per 100 g/ml, per serving, per pack, dual per-100/per-serving columns, kJ/kcal, salt → sodium, saturated fat, trans fat, total/added sugars, fibre), then review and correct every field before saving.
+- Parser uncertainty metadata: missing core nutrients, unusual values, energy/macronutrient mismatches, kJ conversion, salt-derived sodium, blurry/empty scans and dual-column layouts are flagged as warnings and `uncertainFields` instead of being invented or treated as zero.
 - Portion calculator converts per-100 g/ml values to the amount you will eat (servings, grams, ml, pack fraction), saves the product as a custom food and adds it directly to the current meal.
+
+### Food Calorie Calculator (standalone)
+Open from the Home quick action or the calculator icon in food search. Three entry methods:
+- **Scan nutrition label** — reuses the CameraX + ML Kit OCR flow (camera capture, gallery upload, four-corner crop, rotate, retake). OCR results open in the calculator with uncertain fields highlighted, an editable form and the original photo/OCR text for comparison.
+- **Search food database** — searches the offline 2,509-food database first; when there is no match and online discovery is enabled, you can queue the existing Open Food Facts / USDA lookup. Picked foods use their per-100 g/ml values and named serving sizes.
+- **Manual entry** — product name, brand, calories per 100 g/ml or per serving (kcal or kJ), protein, carbs, fat, saturated/trans fat, total/added sugars, fibre, sodium, serving size, servings per pack and net/package weight. Blank stays missing (never silently zero).
+
+Calculations use a reusable, pure-Kotlin `FoodCalculator` engine:
+- `caloriesFrom100g()`, `caloriesFromServing()`, `caloriesFromPackage()`, `calculateConsumedCalories()` and `calculateConsumedMacros()`.
+- Example: 150 g at 520 kcal/100 g = **780 kcal**; 30 g serving at 156 kcal/serving with 5 servings = **780 kcal**.
+- One canonical per-100 source; per-serving labels are converted only with a known serving weight, and per-serving and per-100 columns are never added or double-counted. Declared energy is preferred when credible; if energy is missing or implausible, calories are estimated from protein/carbs/fat (4/4/9) and clearly marked as an estimate. kJ is converted at 4.184 kJ/kcal.
+- Missing serving size or package weight is requested inline; you can fill it in without losing the declared values.
+- Results screen has three sections: **Entire product**, **Per serving** and **Your consumption** with live updates for whole pack, half pack, 1/3 pack, 1 or 1/2 serving, or custom g/ml or servings, including remaining quantity, % eaten and remaining calories.
+- Optional diary logging asks for the meal, shows a confirmation dialog, and logs only the user-confirmed consumed quantity (converted to grams/ml with correct macro snapshot) — a whole pack is never logged automatically. Results update the diary and home totals.
 - Barcode validation (EAN-8/12/13/14, UPC-A, GS1 checksum).
 - All OCR runs on-device; label images stay in the app cache and are never uploaded.
 
@@ -96,13 +114,13 @@ Every push to `main` also uploads an APK artifact from the **Actions** tab (`Lea
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Today's calorie ring, macro and fibre/limit bars, meals with quick add, water tracker, quick weight entry, weekly insight summary, adaptive-adjustment prompt. |
+| **Home** | Today's calorie ring, macro and fibre/limit bars, meals with quick add, Food Calorie Calculator quick action, water tracker, quick weight entry, weekly insight summary, adaptive-adjustment prompt. |
 | **Diary** | Day-by-day diary with date navigation, energy breakdown, weekly bar chart, per-meal entries with edit/delete, and food search. |
 | **Progress** | Weight trend chart, log/delete weigh-ins, adaptive plan check, projected path, insights tiles, weight history. |
 | **Plan** | Current targets, timeline & projection, macro/limit progress, plan editor (goal weight, pace, activity, diet), methodology and safety notes. |
 | **Profile** | Profile editor, appearance (system/light/dark), discovery toggle with privacy explanation, optional USDA key override, food database stats, sources & attribution, privacy statement, about/version. |
 
-On-demand routes: onboarding, food search (per date/meal), scanner (barcode + label crop/OCR/review), custom food.
+On-demand routes: onboarding, food search (per date/meal), scanner (barcode + label crop/OCR/review), Food Calorie Calculator and its label-scan mode, custom food.
 
 ---
 
@@ -123,12 +141,12 @@ app/src/main/java/com/sacvarg/leantrack/
 │   └── work/          FoodDiscoveryWorker + DiscoveryScheduler
 ├── fitness/           EnergyCalculator, WeightTrendAnalyzer, InsightEngine (pure Kotlin)
 ├── search/            FoodSearchEngine + SearchText (pure Kotlin, JVM-testable)
-├── scanner/           BarcodeValidator, NutritionLabelParser, ConsumptionCalculator (pure Kotlin)
+├── scanner/           BarcodeValidator, NutritionLabelParser, ConsumptionCalculator, FoodCalculator (pure Kotlin)
 ├── ui/
 │   ├── theme/         Material 3 light/dark theme
 │   ├── components/    Reusable cards, fields, chips, rings, bars, Canvas charts (LineChart, BarChart, Sparkline)
-│   ├── screens/       Onboarding, Home, Diary, Search, FoodDetail, Progress, Plan, Profile, Scanner, LabelReview, CustomFood
-│   ├── navigation/    Navigation Compose graph (5 bottom tabs + scanner/search/custom food)
+│   ├── screens/       Onboarding, Home, Diary, Search, FoodDetail, Progress, Plan, Profile, Scanner, LabelReview, CustomFood, FoodCalorieCalculator
+│   ├── navigation/    Navigation Compose graph (5 bottom tabs + scanner/search/custom food/calculator)
 │   ├── util/          Formatting helpers
 │   └── AppViewModel.kt Single ViewModel exposing StateFlows + actions
 ├── AppContainer.kt    Manual dependency injection (no Hilt)
@@ -176,16 +194,23 @@ The build pipeline, schema, quality filters and source fetch scripts live in [`t
 
 | Suite | What it covers |
 | --- | --- |
-| `fitness.EnergyCalculatorTest` | BMR/TDEE, deficits/surpluses, caps, floors, macros, limits, timeline, warnings. |
+| `fitness.EnergyCalculatorTest` | BMR/TDEE, deficits/surpluses, caps, floors, macros, limits, timeline, warnings, underweight-goal refusal. |
+| `fitness.WeeklyTargetSafetyTest` | All 13 weekly options, intensity bands, 7,700 kcal/kg deficit math, desired-vs-recommended targets, 1 % body-weight limit, Fast caution, gain >0.5 safety, refusal for under-18/underweight/goal BMI <18.5, floors. |
+| `ui.ProfilePaceTest` | ProfileDraft preserves every selected pace (including through maintenance and back), draft → profile → draft round-trip. |
 | `fitness.WeightTrendAnalyzerTest` | Smoothing, weekly trend direction, adaptive recommendations, adjustment spacing/cumulative limits, projection. |
 | `fitness.InsightEngineTest` | Streaks, 7-day averages, on-target days, 30-day change. |
 | `search.FoodSearchEngineTest` | Normalisation, synonyms, Indic marks, typos, ranking, discovery thresholds. |
-| `scanner.*Test` | Label parsing (Indian/international layouts), barcode checksums, consumption calculator. |
+| `scanner.NutritionLabelParserTest` | Label parsing (Indian/international layouts), per-serving/per-pack, dual columns, kJ, warnings. |
+| `scanner.FoodCalculatorTest` | Whole-package/serving/consumption math, per-serving and per-pack conversion, kJ, missing vs zero, credible energy fallback, macro-derived estimates, package/serving weight prompts, added sugar/trans fat, remaining quantities, invalid amounts. |
+| `scanner.ConsumptionCalculatorTest`, `BarcodeValidatorTest` | Serving/gram/ml/pack-fraction calculations and barcode checksums. |
 | `data.FoodDatabaseAssetsTest` | Real bundled assets: ≥ 1,500 foods, manifest integrity, schema, bounds, sources, uniqueness. |
 | `data.ProvidersTest` (MockWebServer) | Open Food Facts & USDA parsing, error handling, discovery fallback and sanitisation. |
 | `data.DataExporterTest` | JSON backup contents, ordering/rounding, omitted nulls and USDA key, empty-data export, file naming. |
 | `android.AppFlowTest` (Robolectric) | Real assets → Room seeding, FTS, search, custom foods, diary snapshot/portion edits, weights, water, preferences. |
 | `android.DiscoveryFlowTest` (Robolectric) | Request queueing, sanitisation, cooldowns, failure backoff, disabled-mode behaviour, WorkManager setup. |
+| `android.WeeklyTargetPersistenceTest` (Robolectric) | Weekly pace saved to DataStore, restored by a fresh preferences instance for all 13 options, and unsafe pace persisted exactly while the plan exposes a safer recommendation. |
+
+Totals: **136 pure-JVM tests** and **7 Robolectric integration tests** (143 total).
 
 ```bash
 # All JVM tests (run by CI)
@@ -196,6 +221,7 @@ The build pipeline, schema, quality filters and source fetch scripts live in [`t
   --tests 'com.sacvarg.leantrack.fitness.*' \
   --tests 'com.sacvarg.leantrack.search.*' \
   --tests 'com.sacvarg.leantrack.scanner.*' \
+  --tests 'com.sacvarg.leantrack.ui.ProfilePaceTest' \
   --tests 'com.sacvarg.leantrack.data.FoodDatabaseAssetsTest' \
   --tests 'com.sacvarg.leantrack.data.ProvidersTest'
 
@@ -263,7 +289,7 @@ Release history is on the [Releases](https://github.com/SacVarg/LeanTrack/releas
 - **Estimates, not measurements**: packaged-food and recipe values are typical values. Brand variants, cooking oil absorption, portion sizes and label rounding vary; always check the label or weigh food when precision matters.
 - **Not medical advice**: LeanTrack is a general wellness tool, not a medical device. It does not diagnose or treat any condition. Consult a qualified professional before major dietary changes, especially during pregnancy/breastfeeding, under 18, or with a medical condition.
 - **Online providers depend on third parties**: Open Food Facts is crowd-sourced and may have incomplete or outdated labels; USDA coverage is strongest for US foods. Both require internet access and may be rate-limited or unavailable; local data is not affected.
-- **Text recognition accuracy**: label OCR works well on clean, printed English nutrition panels; blurred, curved, multilingual or handwritten labels may need manual correction. Every scanned field is editable.
+- **Text recognition accuracy**: label OCR works well on clean, printed English nutrition panels; blurred, curved, multilingual or handwritten labels may need manual correction. Uncertain or missing fields are highlighted, the original photo/OCR text remains visible, and every value is editable. Calculator portion logging needs a serving size or package weight so a portion can be converted to grams/ml; until one is supplied, calories can still be calculated for declared servings/packs but the portion cannot be added to the diary.
 - **No sensor/health-connect integration**: weight and water are entered manually (or from the scanner); there is no Google Fit/Health Connect sync. Personal data can be exported to a JSON file from Profile & settings, but importing a backup is not supported in this version. Deleting the app removes all local data.
 - **Language**: the UI and food names are in English; Indian regional names are stored as romanised aliases, not native scripts.
 - **Database freshness**: the bundled dataset is a snapshot generated on 2027-01-01 (dataset version 1). It can be regenerated offline with `tools/db/`; in-app dataset downloads are not implemented.

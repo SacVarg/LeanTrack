@@ -14,18 +14,21 @@ LeanTrack has three layers of automated checks, all run in CI on every push and 
 
 | Class | Tests | Focus |
 | --- | --- | --- |
-| `fitness.EnergyCalculatorTest` | 16 | Mifflin–St Jeor BMR/TDEE, deficit/surplus caps, calorie floors, rounding, protein/fat/carbohydrate targets, fibre/sugar/saturated-fat/sodium/water limits, timeline, warnings, adaptive adjustment. |
+| `fitness.EnergyCalculatorTest` | 17 | Mifflin–St Jeor BMR/TDEE, deficit/surplus caps, calorie floors, rounding, protein/fat/carbohydrate targets, fibre/sugar/saturated-fat/sodium/water limits, timeline, warnings, adaptive adjustment, underweight-goal refusal. |
+| `fitness.WeeklyTargetSafetyTest` | 13 | All 13 weekly options, intensity bands, 0.1–2.0 kg/week, 7,700 kcal/kg deficit math, desired vs recommended preservation, unsafe pace capping/recommendation, 1 % body-weight guideline, Fast caution, gain >0.5 safety, refusal for under-18 / underweight current BMI / underweight goal BMI, maintenance preserved pace, floor. |
+| `ui.ProfilePaceTest` | 2 | `ProfileDraft.toProfileOrNull` preserves all 13 selected paces without clamping, round-trips draft ↔ profile, keeps pace through maintenance and back to fat loss. |
 | `fitness.WeightTrendAnalyzerTest` | 13 | 7-day smoothing, trend direction, weekly change, recommendations (14-day spacing, ±200 step, ±400 cumulative), projection. |
 | `fitness.InsightEngineTest` | 7 | Logging streak, 7-day averages, protein/on-target day counts, 30-day weight change, days on plan. |
 | `search.FoodSearchEngineTest` | 18 | Normalisation and Indic marks, synonyms/singularisation, exact/prefix/contains/alias/fuzzy ranking, FTS boost, confidence/custom boosts, discovery threshold for short and unmatched queries. |
-| `scanner.NutritionLabelParserTest` | 19 | Indian and international label layouts, per-100 g/ml vs per-serving, kJ → kcal, salt → sodium, OCR spacing artifacts, warnings. |
+| `scanner.NutritionLabelParserTest` | 19 | Indian and international label layouts, per-100 g/ml vs per-serving vs per-pack, kJ → kcal, salt → sodium, OCR spacing artifacts, warnings. |
+| `scanner.FoodCalculatorTest` | 17 | `caloriesFrom100g`/`caloriesFromServing`/`caloriesFromPackage` (150 g @ 520 kcal/100 g = 780; 30 g serving, 156 kcal, 5 servings = 780), per-serving and per-pack conversion, package/serving weight prompts and fill-in, added sugar/trans fat parsing & scaling, kJ, missing vs zero, credible declared energy vs macro fallback, macro-derived estimate marking, dual-column no double counting, consumption presets and remaining values, invalid/zero rejection, food-record calculations. |
 | `scanner.ConsumptionCalculatorTest` | 7 | Serving/gram/ml/pack-fraction calculations. |
 | `scanner.BarcodeValidatorTest` | 5 | EAN/UPC normalisation and checksum validation. |
 | `data.ProvidersTest` | 5 | Open Food Facts and USDA parsing via MockWebServer, plausibility rejection, provider fallback, `DiscoveryService` sanitisation. |
 | `data.DataExporterTest` | 3 | JSON backup format: schema/version, ordering, 2-decimal rounding, omitted nulls, skipped zero-water days, preferences without the USDA key, empty data, file naming. |
 | `data.FoodDatabaseAssetsTest` | 10 | **Real bundled assets**: manifest integrity, ≥ 1,500 foods, per-source minimums, schema and non-negative/bounded nutrient values, calorie plausibility (≤ 910 kcal/100 g for pure oils), serving validity, traceable source/source URL/ID, unique IDs and names, alias collisions, Kerala coverage, lookup smoke tests (`idli`, `appam`, `puttu`). |
 
-Total pure-JVM: **103 tests**.
+Total pure-JVM: **136 tests**.
 
 ### Robolectric integration tests
 
@@ -35,13 +38,15 @@ These run on an x86_64 host (GitHub Actions `ubuntu-latest`). Robolectric 4.14's
 | --- | --- | --- |
 | `android.AppFlowTest` | 2 | Seeds the real bundled JSON assets into an in-memory Room database (asserts count = manifest and ≥ 1,500, FTS populated), repository search (`biriyani`, `idli`, `appam`, category filter/sort, unknown food discovery flag), custom food save/search/delete, re-seed no-op, diary snapshot semantics, portion edit, delete, weight upsert/delete, water clamp, DataStore preferences round-trip. |
 | `android.DiscoveryFlowTest` | 3 | `DiscoveryProcessor` + `DiscoveryRepository` with a fake provider: sanitised result stored and searchable, `AlreadyFound` dedupe, invalid data rejected + 30-day `NOT_FOUND` cooldown, 3-attempt failure path + 24-hour `FAILED` cooldown, disabled-discovery guard, unconfigured provider skip, WorkManager test initialisation. |
+| `android.WeeklyTargetPersistenceTest` | 2 | Saves every 0.1–2.0 weekly pace to DataStore, restores it via a fresh `UserPreferences` instance and verifies the plan uses the exact requested pace/deficit with safety limits; unsafe 1.5 kg/week on a 60 kg profile persists unchanged while the plan exposes the 0.6 kg/week safe recommendation and higher target. |
 
-Total Robolectric: **5 tests**.
+Total Robolectric: **7 tests**. Grand total: **143 tests**.
 
 ### What is not covered by automated tests
 
 - Camera capture, Crop UI drag gestures and ML Kit inference itself need a physical device / emulator with a camera; the parser and calculators they feed are unit-tested.
-- Compose UI rendering and navigation flows are verified by compilation and manual smoke testing, not instrumented UI tests.
+- Compose UI rendering and navigation flows (including the calculator scan hand-off, edit form and diary confirmation dialog) are verified by compilation and manual smoke testing, not instrumented UI tests.
+- Diary logging from the calculator is covered indirectly by `AppFlowTest` diary snapshot tests and `FoodCalculatorTest.per100Nutrition` conversions; the Compose click-through is not automated.
 
 ## Running locally
 
@@ -54,6 +59,7 @@ python3 tools/db/validate_food_db.py
   --tests 'com.sacvarg.leantrack.fitness.*' \
   --tests 'com.sacvarg.leantrack.search.*' \
   --tests 'com.sacvarg.leantrack.scanner.*' \
+  --tests 'com.sacvarg.leantrack.ui.ProfilePaceTest' \
   --tests 'com.sacvarg.leantrack.data.FoodDatabaseAssetsTest' \
   --tests 'com.sacvarg.leantrack.data.ProvidersTest'
 

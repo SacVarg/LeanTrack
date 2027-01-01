@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.RestaurantMenu
@@ -85,6 +86,7 @@ fun SearchScreen(
     onAdded: () -> Unit,
     onCreateCustom: () -> Unit,
     onOpenScanner: () -> Unit,
+    onOpenCalculator: () -> Unit = {},
 ) {
     val date = remember(dateEpochDay) { LocalDate.ofEpochDay(dateEpochDay) }
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -154,6 +156,9 @@ fun SearchScreen(
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                 )
+                IconButton(onClick = onOpenCalculator) {
+                    Icon(Icons.Outlined.Calculate, contentDescription = "Food Calorie Calculator", tint = MaterialTheme.colorScheme.primary)
+                }
                 IconButton(onClick = onOpenScanner) {
                     Icon(Icons.Outlined.CameraAlt, contentDescription = "Scan barcode or label", tint = MaterialTheme.colorScheme.primary)
                 }

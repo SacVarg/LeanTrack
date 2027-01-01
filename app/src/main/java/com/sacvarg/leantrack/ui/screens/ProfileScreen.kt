@@ -81,6 +81,7 @@ fun ProfileScreen(vm: AppViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     NameSexAgeFields(draft, { draft = it }, if (showErrors) errors else emptyMap())
                     BodyFields(draft, { draft = it }, if (showErrors) errors else emptyMap())
+                    PaceFields(draft, { draft = it })
                     profileMessage?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
@@ -94,7 +95,7 @@ fun ProfileScreen(vm: AppViewModel) {
                                 return@PrimaryButton
                             }
                             vm.saveProfile(updated, addWeightIfChanged = true) {
-                                profileMessage = "Saved. Your plan now targets ${updated.targetWeightKg.toInt()} kg."
+                                profileMessage = "Saved. Your plan now targets ${updated.targetWeightKg.toInt()} kg at ${Format.oneDecimal(updated.paceKgPerWeek)} kg/week desired pace."
                             }
                             showErrors = false
                         },

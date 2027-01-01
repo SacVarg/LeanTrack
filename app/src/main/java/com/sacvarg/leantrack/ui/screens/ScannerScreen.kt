@@ -142,13 +142,17 @@ fun ScannerScreen(
     onBack: () -> Unit,
     onOpenCustom: () -> Unit,
     onLogged: () -> Unit,
+    calculatorMode: Boolean = false,
+    onCalculatorDone: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val session = vm.container.scanSession
 
-    var stage by remember { mutableStateOf(if (session.parsedLabel != null) ScanStage.REVIEW else ScanStage.SCAN) }
+    var stage by remember {
+        mutableStateOf(if (!calculatorMode && session.parsedLabel != null) ScanStage.REVIEW else ScanStage.SCAN)
+    }
     var capturedBitmap by remember { mutableStateOf(session.capturedBitmap) }
     var croppedBitmap by remember { mutableStateOf(session.croppedBitmap) }
     var ocrText by remember { mutableStateOf(session.ocrText) }
@@ -275,7 +279,7 @@ fun ScannerScreen(
         )
     }
 
-    if (resolvedFood != null) {
+    if (resolvedFood != null && !calculatorMode) {
         FoodDetailSheet(
             food = resolvedFood!!,
             dateEpochDay = java.time.LocalDate.now().toEpochDay(),
@@ -296,7 +300,7 @@ fun ScannerScreen(
                 containerColor = Color.Black,
                 topBar = {
                     TopAppBar(
-                        title = { Text("Scan barcode or label", color = Color.White) },
+                        title = { Text(if (calculatorMode) "Scan nutrition label" else "Scan barcode or label", color = Color.White) },
                         navigationIcon = {
                             IconButton(onClick = onBack) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -374,7 +378,10 @@ fun ScannerScreen(
                             }
                         }
                         Text(
-                            if (hasPermission) "Point at a barcode — we'll check on-device first. To read nutrition facts instead, capture the label."
+                            if (calculatorMode) {
+                                if (hasPermission) "Frame the nutrition facts panel and tap capture. OCR runs on-device; you can crop and retake before values are calculated."
+                                else "Camera is off — pick a label photo from your gallery to calculate calories."
+                            } else if (hasPermission) "Point at a barcode — we'll check on-device first. To read nutrition facts instead, capture the label."
                             else "Camera is off — capture from gallery or enter a barcode manually.",
                             color = Color.White.copy(alpha = 0.9f),
                             style = MaterialTheme.typography.bodySmall,
@@ -402,7 +409,7 @@ fun ScannerScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Text("Capture label", color = Color.White, style = MaterialTheme.typography.labelSmall)
                             }
-                            ScannerSideButton("Type in", Icons.Outlined.Edit) { onOpenCustom() }
+                            ScannerSideButton(if (calculatorMode) "Manual" else "Type in", Icons.Outlined.Edit) { onOpenCustom() }
                         }
                     }
                 }
@@ -414,7 +421,7 @@ fun ScannerScreen(
                     context = context,
                     previewView = previewView,
                     active = true,
-                    onBarcode = { handleBarcode(it) },
+                    onBarcode = { if (!calculatorMode) handleBarcode(it) },
                     onCapture = { imageCaptureState.value = it },
                     onCamera = { camera = it },
                     onError = { cameraError = it },
@@ -598,7 +605,14 @@ fun ScannerScreen(
                 parsedLabel = parsed
                 session.ocrText = text
                 session.parsedLabel = parsed
-                stage = ScanStage.REVIEW
+                if (calculatorMode) {
+                    session.calculatorLabel = parsed
+                    session.calculatorBitmap = bmp
+                    session.calculatorText = text
+                    onCalculatorDone()
+                } else {
+                    stage = ScanStage.REVIEW
+                }
             }
             Box(
                 modifier = Modifier.fillMaxSize().background(Color.Black),

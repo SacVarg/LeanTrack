@@ -25,7 +25,7 @@ The workflow checks out the tagged commit, runs all unit tests, builds the minif
 
 ### Version bumps
 
-`versionCode` and `versionName` live in `app/build.gradle.kts` (`defaultConfig`). Bump both before tagging a new feature release (e.g. `v1.1.0` → `versionCode = 3`, `versionName = "1.1.0"`).
+`versionCode` and `versionName` live in `app/build.gradle.kts` (`defaultConfig`). Bump both before tagging a new feature release (e.g. `v1.2.0` → `versionCode = 4`, `versionName = "1.2.0"`).
 
 ## Optional release signing
 

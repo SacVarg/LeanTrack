@@ -137,17 +137,30 @@ class EnergyCalculatorTest {
     }
 
     @Test
-    fun `timeline estimates weeks and target date and flags unsafe goal bmi`() {
+    fun `timeline estimates weeks and target date for a healthy goal`() {
+        val profile = UserProfile(
+            sex = Sex.FEMALE, age = 30, heightCm = 180.0, weightKg = 80.0,
+            targetWeightKg = 68.0, activityLevel = ActivityLevel.MODERATE, paceKgPerWeek = 0.5,
+        )
+        val plan = EnergyCalculator.calculate(profile, today)
+        assertNotNull(plan.estimatedWeeks)
+        val expectedWeeks = 12.0 / plan.effectivePaceKgPerWeek
+        assertEquals(expectedWeeks, plan.estimatedWeeks!!, 0.5)
+        assertEquals(today.plusDays((plan.estimatedWeeks!! * 7.0).toLong()), plan.targetDate)
+    }
+
+    @Test
+    fun `underweight goal bmi refuses a deficit and warns`() {
         val profile = UserProfile(
             sex = Sex.FEMALE, age = 30, heightCm = 180.0, weightKg = 80.0,
             targetWeightKg = 58.0, activityLevel = ActivityLevel.MODERATE, paceKgPerWeek = 0.5,
         )
         val plan = EnergyCalculator.calculate(profile, today)
-        assertNotNull(plan.estimatedWeeks)
-        val expectedWeeks = 22.0 / plan.effectivePaceKgPerWeek
-        assertEquals(expectedWeeks, plan.estimatedWeeks!!, 0.5)
-        assertEquals(today.plusDays((plan.estimatedWeeks!! * 7.0).toLong()), plan.targetDate)
         // 58 / 1.8^2 = 17.9 -> underweight goal
+        assertTrue(plan.refused)
+        assertNull(plan.estimatedWeeks)
+        assertEquals(plan.maintenanceKcal, plan.targetKcal, 5.0)
+        assertEquals(0.0, plan.effectivePaceKgPerWeek, 1e-9)
         assertTrue(plan.warnings.any { it.contains("below the healthy range") })
     }
 

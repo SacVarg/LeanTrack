@@ -34,6 +34,12 @@ data class ParsedLabel(
     val warnings: List<String> = emptyList(),
     val suggestedName: String? = null,
     val rawText: String = "",
+    /** Individual OCR fields with null for "not found" (distinct from a declared zero). */
+    val detectedNutrients: NutrientValues? = null,
+    val addedSugarG: Double? = null,
+    val transFatG: Double? = null,
+    /** Field keys whose OCR value is missing or looks uncertain and deserves review. */
+    val uncertainFields: Set<String> = emptySet(),
 ) {
     /** Food basis string for storage ("per_100g" or "per_100ml"). */
     val foodBasis: String get() = if (isLiquid) "per_100ml" else "per_100g"
@@ -166,9 +172,11 @@ object NutritionLabelParser {
         var carbs: Double? = null
         var fat: Double? = null
         var saturated: Double? = null
+        var transFat: Double? = null
         var fiber: Double? = null
         var sugar: Double? = null
         var sugarFromAdded = false
+        var addedSugar: Double? = null
         var sodiumMg: Double? = null
         var sodiumFromSalt = false
 
@@ -208,7 +216,10 @@ object NutritionLabelParser {
                 line.contains("saturat") -> {
                     if (saturated == null && !line.contains("trans")) saturated = pick(gramTokens(stripPerPhrases(line)))
                 }
-                line.contains("trans") || line.contains("polyunsat") || line.contains("monounsat") ||
+                line.contains("trans") -> {
+                    if (transFat == null && !line.contains("saturated")) transFat = pick(gramTokens(stripPerPhrases(line)))
+                }
+                line.contains("polyunsat") || line.contains("monounsat") ||
                     line.contains("omega") || line.contains("cholesterol") -> Unit
                 line.contains("sodium") -> {
                     if (sodiumMg == null) {
@@ -249,9 +260,15 @@ object NutritionLabelParser {
                     val added = line.contains("added")
                     val value = pick(gramTokens(stripPerPhrases(line)))
                     if (value != null) {
-                        if (sugar == null || (sugarFromAdded && !added)) {
+                        if (added) {
+                            if (addedSugar == null) addedSugar = value
+                            if (sugar == null) {
+                                sugar = value
+                                sugarFromAdded = true
+                            }
+                        } else if (sugar == null || sugarFromAdded) {
                             sugar = value
-                            sugarFromAdded = added
+                            sugarFromAdded = false
                         }
                     }
                 }
@@ -338,23 +355,39 @@ object NutritionLabelParser {
                 warnings += "Printed energy (${fmt(energyKcal)} kcal) differs from the macronutrient estimate (${fmt(macroKcal)} kcal) — this can happen with fibre or sugar alcohols, but double-check the values."
             }
         }
+        val uncertain = mutableSetOf<String>()
+        if (energyKcal == null) uncertain += "energy"
+        if (protein == null) uncertain += "protein"
+        if (carbs == null) uncertain += "carbs"
+        if (fat == null) uncertain += "fat"
+        if (energyMismatch) uncertain += "energy"
         var unusual = false
-        fun checkRange(name: String, value: Double?, max: Double) {
+        fun checkRange(name: String, key: String, value: Double?, max: Double) {
             if (value != null && (value < 0 || value > max)) {
                 unusual = true
+                uncertain += key
                 warnings += "$name looks unusual (${fmt(value)}) — please check."
             }
         }
-        checkRange("Energy", energyKcal, 900.0)
-        checkRange("Protein", protein, 100.0)
-        checkRange("Carbohydrate", carbs, 100.0)
-        checkRange("Fat", fat, 100.0)
-        checkRange("Saturated fat", saturated, 100.0)
-        checkRange("Fibre", fiber, 100.0)
-        checkRange("Sugar", sugar, 100.0)
+        checkRange("Energy", "energy", energyKcal, 900.0)
+        checkRange("Protein", "protein", protein, 100.0)
+        checkRange("Carbohydrate", "carbs", carbs, 100.0)
+        checkRange("Fat", "fat", fat, 100.0)
+        checkRange("Saturated fat", "saturated_fat", saturated, 100.0)
+        checkRange("Trans fat", "trans_fat", transFat, 100.0)
+        checkRange("Fibre", "fiber", fiber, 100.0)
+        checkRange("Sugar", "sugar", sugar, 100.0)
+        checkRange("Added sugar", "added_sugar", addedSugar, 100.0)
         if (saturated != null && fat != null && saturated > fat + 0.6) {
             unusual = true
+            uncertain += "saturated_fat"
             warnings += "Saturated fat is higher than total fat — check the values."
+        }
+        if (labelContainsNoNumbers(rawText) && text.isNotBlank()) {
+            warnings += "No clear nutrition numbers were recognised — try a closer, sharper photo or enter the values manually."
+        }
+        if (dualColumns) {
+            warnings += "Two nutrition columns were detected (e.g. per 100 g and per serving); LeanTrack read the ${if (per100First) "first (per 100)" else "second (per serving)"} column. Compare with the label photo."
         }
 
         val fieldsFound = listOf(energyKcal, protein, carbs, fat, saturated, fiber, sugar, sodiumMg).count { it != null }
@@ -383,8 +416,25 @@ object NutritionLabelParser {
             warnings = warnings.distinct(),
             suggestedName = guessProductName(rawText),
             rawText = rawText,
+            detectedNutrients = NutrientValues(
+                caloriesKcal = energyKcal,
+                proteinG = protein,
+                carbsG = carbs,
+                fatG = fat,
+                saturatedFatG = saturated,
+                transFatG = transFat,
+                fiberG = fiber,
+                sugarG = sugar,
+                addedSugarG = addedSugar,
+                sodiumMg = sodiumMg,
+            ),
+            addedSugarG = addedSugar,
+            transFatG = transFat,
+            uncertainFields = uncertain,
         )
     }
+
+    private fun labelContainsNoNumbers(raw: String): Boolean = !raw.any { it.isDigit() }
 
     // ---------------------------------------------------------------------------
 

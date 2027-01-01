@@ -36,12 +36,25 @@ class ScanSession {
     var parsedLabel: ParsedLabel? = null
     var lastBarcode: String? = null
 
+    /** Result handed from the scan flow to the standalone Food Calorie Calculator. */
+    var calculatorLabel: ParsedLabel? = null
+    var calculatorBitmap: Bitmap? = null
+    var calculatorText: String = ""
+    var calculatorManual: Boolean = false
+
     fun clear() {
         capturedBitmap = null
         croppedBitmap = null
         ocrText = ""
         parsedLabel = null
         lastBarcode = null
+    }
+
+    fun clearCalculator() {
+        calculatorLabel = null
+        calculatorBitmap = null
+        calculatorText = ""
+        calculatorManual = false
     }
 }
 
