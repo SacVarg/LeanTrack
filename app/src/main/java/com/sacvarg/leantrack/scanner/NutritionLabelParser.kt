@@ -967,6 +967,9 @@ object NutritionLabelParser {
         }
     }
 
+    private fun rangesOverlap(a: IntRange, b: IntRange): Boolean =
+        a.first <= b.last && b.first <= a.last
+
     private fun collectHeaders(rows: List<ParsedRow>): List<HeaderColumn> {
         val result = mutableListOf<HeaderColumn>()
         rows.forEachIndexed { rowIdx, row ->
@@ -985,7 +988,7 @@ object NutritionLabelParser {
             )
             val kept = mutableListOf<Pair<MatchResult, LabelBasis>>()
             for (candidate in sorted) {
-                if (kept.none { it.first.range.overlaps(candidate.first.range) }) kept += candidate
+                if (kept.none { rangesOverlap(it.first.range, candidate.first.range) }) kept += candidate
             }
             kept.sortedBy { it.first.range.first }.forEachIndexed { colIdx, pair ->
                 val match = pair.first
