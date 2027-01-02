@@ -67,8 +67,8 @@ Every push to `main` also uploads an APK artifact from the **Actions** tab (`Lea
 ### Barcode & nutrition-label scanner
 - CameraX preview with ML Kit **on-device** barcode scanning (torch toggle, manual barcode fallback, gallery image pick).
 - Barcode lookup order: offline database → Open Food Facts (when online discovery is enabled) → guided custom-food entry.
-- Nutrition-label scanning: capture or pick an image, drag the four corners to crop the label, rotate or retake, run on-device ML Kit text recognition, parse the label with a dedicated parser (`NutritionLabelParser`) that handles Indian and international label layouts (per 100 g/ml, per serving, per pack, dual per-100/per-serving columns, kJ/kcal, salt → sodium, saturated fat, trans fat, total/added sugars, fibre), then review and correct every field before saving.
-- Parser uncertainty metadata: missing core nutrients, unusual values, energy/macronutrient mismatches, kJ conversion, salt-derived sodium, blurry/empty scans and dual-column layouts are flagged as warnings and `uncertainFields` instead of being invented or treated as zero.
+- Nutrition-label scanning: capture or pick an image, drag the four corners to apply a perspective crop, rotate or retake, then run an on-device, bounded multi-pass ML Kit OCR pipeline (`LabelScanPipeline`) over the original, an enhanced grayscale/contrast/sharpened variant and (when needed) a tight crop. Structured ML Kit blocks/lines/elements with bounding boxes are preserved so `NutritionLabelParser` can parse Indian and international label layouts spatially (per 100 g/ml, per serving, per pack, dual per-100/per-serving columns, kJ/kcal, salt/sodium kept separate, saturated fat, trans fat, total/added sugars, fibre), then review and correct every field before saving.
+- Parser uncertainty metadata: missing core nutrients, unusual values, energy/macronutrient mismatches, kJ conversion, salt-derived sodium, OCR digit/decimal ambiguity (for example `0 01 g` or `001 g` is never silently read as `1 g`), blurry/empty scans, multi-pass disagreement and dual-column layouts are flagged as warnings, `validationIssues` and `uncertainFields` instead of being invented or treated as zero. The review screen highlights uncertain fields, shows the original photo and requires explicit confirmation before saving; debug builds additionally show a diagnostics panel (never written to production logs).
 - Portion calculator converts per-100 g/ml values to the amount you will eat (servings, grams, ml, pack fraction), saves the product as a custom food and adds it directly to the current meal.
 
 ### Food Calorie Calculator (standalone)
@@ -141,7 +141,7 @@ app/src/main/java/com/sacvarg/leantrack/
 │   └── work/          FoodDiscoveryWorker + DiscoveryScheduler
 ├── fitness/           EnergyCalculator, WeightTrendAnalyzer, InsightEngine (pure Kotlin)
 ├── search/            FoodSearchEngine + SearchText (pure Kotlin, JVM-testable)
-├── scanner/           BarcodeValidator, NutritionLabelParser, ConsumptionCalculator, FoodCalculator (pure Kotlin)
+├── scanner/           BarcodeValidator, NutritionLabelParser, OcrModels, NutritionValidationEngine, NutritionOcrCombiner, LabelScanPipeline, ConsumptionCalculator, FoodCalculator
 ├── ui/
 │   ├── theme/         Material 3 light/dark theme
 │   ├── components/    Reusable cards, fields, chips, rings, bars, Canvas charts (LineChart, BarChart, Sparkline)
@@ -201,6 +201,7 @@ The build pipeline, schema, quality filters and source fetch scripts live in [`t
 | `fitness.InsightEngineTest` | Streaks, 7-day averages, on-target days, 30-day change. |
 | `search.FoodSearchEngineTest` | Normalisation, synonyms, Indic marks, typos, ranking, discovery thresholds. |
 | `scanner.NutritionLabelParserTest` | Label parsing (Indian/international layouts), per-serving/per-pack, dual columns, kJ, warnings. |
+| `scanner.NutritionLabelReworkTest` | Fixture-driven OCR/parser rework: Indian/chocolate/biscuit/chips/cereal/protein-bar/US labels, spatial box-based columns, ambiguous decimals (`0 01 g`, `001 g`), kJ/kcal disagreement, salt/sodium distinction, validation engine, multi-pass combiner and diagnostics. |
 | `scanner.FoodCalculatorTest` | Whole-package/serving/consumption math, per-serving and per-pack conversion, kJ, missing vs zero, credible energy fallback, macro-derived estimates, package/serving weight prompts, added sugar/trans fat, remaining quantities, invalid amounts. |
 | `scanner.ConsumptionCalculatorTest`, `BarcodeValidatorTest` | Serving/gram/ml/pack-fraction calculations and barcode checksums. |
 | `data.FoodDatabaseAssetsTest` | Real bundled assets: ≥ 1,500 foods, manifest integrity, schema, bounds, sources, uniqueness. |

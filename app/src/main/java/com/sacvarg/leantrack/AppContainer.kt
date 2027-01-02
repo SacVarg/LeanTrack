@@ -18,6 +18,7 @@ import com.sacvarg.leantrack.data.repository.FoodRepository
 import com.sacvarg.leantrack.data.repository.ProgressRepository
 import com.sacvarg.leantrack.data.seed.FoodAssetSeeder
 import com.sacvarg.leantrack.data.work.DiscoveryScheduler
+import com.sacvarg.leantrack.scanner.LabelScanDiagnostics
 import com.sacvarg.leantrack.scanner.ParsedLabel
 import com.sacvarg.leantrack.search.FoodSearchEngine
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,7 @@ class ScanSession {
     var croppedBitmap: Bitmap? = null
     var ocrText: String = ""
     var parsedLabel: ParsedLabel? = null
+    var scanDiagnostics: LabelScanDiagnostics? = null
     var lastBarcode: String? = null
 
     /** Result handed from the scan flow to the standalone Food Calorie Calculator. */
@@ -47,6 +49,7 @@ class ScanSession {
         croppedBitmap = null
         ocrText = ""
         parsedLabel = null
+        scanDiagnostics = null
         lastBarcode = null
     }
 
@@ -55,6 +58,7 @@ class ScanSession {
         calculatorBitmap = null
         calculatorText = ""
         calculatorManual = false
+        scanDiagnostics = null
     }
 }
 

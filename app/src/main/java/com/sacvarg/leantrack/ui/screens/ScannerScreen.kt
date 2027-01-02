@@ -7,7 +7,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -108,12 +110,11 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.sacvarg.leantrack.AppContainer
 import com.sacvarg.leantrack.core.model.Food
 import com.sacvarg.leantrack.data.remote.BarcodeOutcome
-import com.sacvarg.leantrack.scanner.NutritionLabelParser
+import com.sacvarg.leantrack.scanner.LabelScanDiagnostics
+import com.sacvarg.leantrack.scanner.LabelScanPipeline
 import com.sacvarg.leantrack.scanner.ParsedLabel
 import com.sacvarg.leantrack.ui.AppViewModel
 import com.sacvarg.leantrack.ui.components.InfoBanner
@@ -134,7 +135,14 @@ import kotlin.math.roundToInt
 
 private enum class ScanStage { SCAN, CROP, PROCESSING, REVIEW }
 
-private data class NormRect(val l: Float, val t: Float, val r: Float, val b: Float)
+private data class NormPoint(val x: Float, val y: Float)
+
+private fun defaultCropCorners(): List<NormPoint> = listOf(
+    NormPoint(0.06f, 0.12f),
+    NormPoint(0.94f, 0.12f),
+    NormPoint(0.06f, 0.88f),
+    NormPoint(0.94f, 0.88f),
+)
 
 @Composable
 fun ScannerScreen(
@@ -157,7 +165,8 @@ fun ScannerScreen(
     var croppedBitmap by remember { mutableStateOf(session.croppedBitmap) }
     var ocrText by remember { mutableStateOf(session.ocrText) }
     var parsedLabel by remember { mutableStateOf(session.parsedLabel) }
-    var cropRect by remember(capturedBitmap) { mutableStateOf(NormRect(0.06f, 0.12f, 0.94f, 0.88f)) }
+    var diagnostics by remember { mutableStateOf<LabelScanDiagnostics?>(session.scanDiagnostics) }
+    var cropCorners by remember(capturedBitmap) { mutableStateOf(defaultCropCorners()) }
     var resolvedFood by remember { mutableStateOf<Food?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var scanningBarcode by remember { mutableStateOf(false) }
@@ -192,6 +201,7 @@ fun ScannerScreen(
         croppedBitmap = null
         ocrText = ""
         parsedLabel = null
+        diagnostics = null
         message = null
         session.clear()
     }
@@ -240,7 +250,9 @@ fun ScannerScreen(
         session.capturedBitmap = bitmap
         session.croppedBitmap = null
         session.parsedLabel = null
-        cropRect = NormRect(0.06f, 0.12f, 0.94f, 0.88f)
+        session.scanDiagnostics = null
+        diagnostics = null
+        cropCorners = defaultCropCorners()
         stage = ScanStage.CROP
     }
 
@@ -450,7 +462,8 @@ fun ScannerScreen(
                                 if (current != null) {
                                     val rotated = Bitmap.createBitmap(current, 0, 0, current.width, current.height, Matrix().apply { postRotate(90f) }, true)
                                     capturedBitmap = rotated
-                                    cropRect = NormRect(0.06f, 0.12f, 0.94f, 0.88f)
+                                    session.capturedBitmap = rotated
+                                    cropCorners = defaultCropCorners()
                                 }
                             }) {
                                 Icon(Icons.Outlined.RotateRight, contentDescription = "Rotate image", tint = Color.White)
@@ -488,37 +501,17 @@ fun ScannerScreen(
                                             onDragStart = { offset ->
                                                 val w = size.width.toFloat()
                                                 val h = size.height.toFloat()
-                                                val corners = listOf(
-                                                    Offset(cropRect.l * w, cropRect.t * h),
-                                                    Offset(cropRect.r * w, cropRect.t * h),
-                                                    Offset(cropRect.l * w, cropRect.b * h),
-                                                    Offset(cropRect.r * w, cropRect.b * h),
-                                                )
-                                                corner = corners.indices.minByOrNull { (corners[it] - offset).getDistanceSquared() } ?: 0
+                                                val points = cropCorners.map { Offset(it.x * w, it.y * h) }
+                                                corner = points.indices.minByOrNull { (points[it] - offset).getDistanceSquared() } ?: 0
                                             },
                                             onDrag = { change, drag ->
                                                 change.consume()
                                                 val dx = drag.x / size.width
                                                 val dy = drag.y / size.height
-                                                val minSize = 0.12f
-                                                val r = cropRect
-                                                cropRect = when (corner) {
-                                                    0 -> r.copy(
-                                                        l = (r.l + dx).coerceIn(0f, r.r - minSize),
-                                                        t = (r.t + dy).coerceIn(0f, r.b - minSize),
-                                                    )
-                                                    1 -> r.copy(
-                                                        r = (r.r + dx).coerceIn(r.l + minSize, 1f),
-                                                        t = (r.t + dy).coerceIn(0f, r.b - minSize),
-                                                    )
-                                                    2 -> r.copy(
-                                                        l = (r.l + dx).coerceIn(0f, r.r - minSize),
-                                                        b = (r.b + dy).coerceIn(r.t + minSize, 1f),
-                                                    )
-                                                    else -> r.copy(
-                                                        r = (r.r + dx).coerceIn(r.l + minSize, 1f),
-                                                        b = (r.b + dy).coerceIn(r.t + minSize, 1f),
-                                                    )
+                                                cropCorners = cropCorners.mapIndexed { idx, p ->
+                                                    if (idx == corner) {
+                                                        NormPoint((p.x + dx).coerceIn(0f, 1f), (p.y + dy).coerceIn(0f, 1f))
+                                                    } else p
                                                 }
                                             },
                                         )
@@ -533,24 +526,23 @@ fun ScannerScreen(
                                 Canvas(modifier = Modifier.fillMaxSize()) {
                                     val w = size.width
                                     val h = size.height
-                                    val l = cropRect.l * w
-                                    val t = cropRect.t * h
-                                    val r = cropRect.r * w
-                                    val b = cropRect.b * h
+                                    val pts = cropCorners.map { Offset(it.x * w, it.y * h) }
+                                    val panel = Path().apply {
+                                        moveTo(pts[0].x, pts[0].y)
+                                        lineTo(pts[1].x, pts[1].y)
+                                        lineTo(pts[3].x, pts[3].y)
+                                        lineTo(pts[2].x, pts[2].y)
+                                        close()
+                                    }
                                     val shade = Path().apply {
                                         fillType = PathFillType.EvenOdd
                                         addRect(Rect(0f, 0f, w, h))
-                                        addRect(Rect(l, t, r, b))
+                                        addPath(panel)
                                     }
                                     drawPath(shade, Color.Black.copy(alpha = 0.55f))
-                                    drawRect(
-                                        color = Color.White,
-                                        topLeft = Offset(l, t),
-                                        size = Size(r - l, b - t),
-                                        style = Stroke(width = 2.dp.toPx()),
-                                    )
+                                    drawPath(panel, color = Color.White, style = Stroke(width = 2.dp.toPx()))
                                     val handleRadius = 8.dp.toPx()
-                                    listOf(Offset(l, t), Offset(r, t), Offset(l, b), Offset(r, b)).forEach { p ->
+                                    pts.forEach { p ->
                                         drawCircle(Color.White, radius = handleRadius, center = p)
                                         drawCircle(Color(0xFF7FD6AB), radius = handleRadius * 0.55f, center = p)
                                     }
@@ -570,13 +562,10 @@ fun ScannerScreen(
                             ) { Text("Retake") }
                             Button(
                                 onClick = {
-                                    val x = (cropRect.l * bmp.width).roundToInt().coerceIn(0, bmp.width - 1)
-                                    val y = (cropRect.t * bmp.height).roundToInt().coerceIn(0, bmp.height - 1)
-                                    val w = ((cropRect.r - cropRect.l) * bmp.width).roundToInt().coerceAtLeast(1).coerceAtMost(bmp.width - x)
-                                    val h = ((cropRect.b - cropRect.t) * bmp.height).roundToInt().coerceAtLeast(1).coerceAtMost(bmp.height - y)
+                                    val corners = cropCorners
                                     scope.launch {
                                         val cropped = withContext(Dispatchers.Default) {
-                                            runCatching { Bitmap.createBitmap(bmp, x, y, w, h) }.getOrDefault(bmp)
+                                            runCatching { perspectiveCrop(bmp, corners) }.getOrDefault(bmp)
                                         }
                                         croppedBitmap = cropped
                                         session.croppedBitmap = cropped
@@ -597,14 +586,20 @@ fun ScannerScreen(
         }
 
         ScanStage.PROCESSING -> {
-            LaunchedEffect(Unit) {
+            LaunchedEffect(croppedBitmap, capturedBitmap) {
                 val bmp = croppedBitmap ?: capturedBitmap
-                val text = if (bmp != null) withContext(Dispatchers.Default) { runCatching { recognizeText(bmp) }.getOrDefault("") } else ""
-                val parsed = NutritionLabelParser.parse(text)
+                val outcome = if (bmp != null) {
+                    withContext(Dispatchers.Default) { runCatching { LabelScanPipeline.scan(bmp) }.getOrNull() }
+                } else null
+                val text = outcome?.text.orEmpty()
+                val parsed = outcome?.parsed ?: ParsedLabel(rawText = text)
+                val diag = outcome?.diagnostics
                 ocrText = text
                 parsedLabel = parsed
+                diagnostics = diag
                 session.ocrText = text
                 session.parsedLabel = parsed
+                session.scanDiagnostics = diag
                 if (calculatorMode) {
                     session.calculatorLabel = parsed
                     session.calculatorBitmap = bmp
@@ -662,9 +657,23 @@ fun ScannerScreen(
                         parsed = parsed,
                         ocrText = ocrText,
                         thumbnail = croppedBitmap ?: capturedBitmap,
+                        fullImage = capturedBitmap,
+                        diagnostics = diagnostics,
                         vm = vm,
                         onSaved = onLogged,
                         onRescanLabel = { resetToScan() },
+                        onRetryScan = {
+                            if (croppedBitmap != null || capturedBitmap != null) {
+                                parsedLabel = null
+                                session.parsedLabel = null
+                                stage = ScanStage.PROCESSING
+                            }
+                        },
+                        onRecrop = {
+                            if (capturedBitmap != null) {
+                                stage = ScanStage.CROP
+                            }
+                        },
                     )
                 }
             }
@@ -804,18 +813,45 @@ private fun CameraBinder(
     }
 }
 
-private suspend fun recognizeText(bitmap: Bitmap): String = suspendCancellableCoroutine { cont ->
-    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-    val image = InputImage.fromBitmap(bitmap, 0)
-    recognizer.process(image)
-        .addOnSuccessListener { result ->
-            runCatching { recognizer.close() }
-            if (cont.isActive) cont.resume(result.text)
-        }
-        .addOnFailureListener { e ->
-            runCatching { recognizer.close() }
-            if (cont.isActive) cont.resume("")
-        }
+/**
+ * Applies a four-corner perspective crop (or an axis-aligned fallback if the transform is
+ * degenerate) so a tilted nutrition panel can be flattened before OCR.
+ */
+private fun perspectiveCrop(bitmap: Bitmap, corners: List<NormPoint>): Bitmap {
+    if (corners.size != 4) return bitmap
+    val w = bitmap.width
+    val h = bitmap.height
+    val pts = corners.map { Offset(it.x * w, it.y * h) }
+    fun dist(a: Offset, b: Offset): Float = kotlin.math.hypot((a.x - b.x).toDouble(), (a.y - b.y).toDouble()).toFloat()
+    val outW = max(1, (((dist(pts[0], pts[1]) + dist(pts[2], pts[3])) / 2f).roundToInt())).coerceAtMost(w * 2)
+    val outH = max(1, (((dist(pts[0], pts[2]) + dist(pts[1], pts[3])) / 2f).roundToInt())).coerceAtMost(h * 2)
+    val src = floatArrayOf(
+        pts[0].x, pts[0].y,
+        pts[1].x, pts[1].y,
+        pts[2].x, pts[2].y,
+        pts[3].x, pts[3].y,
+    )
+    val dst = floatArrayOf(
+        0f, 0f,
+        outW.toFloat(), 0f,
+        0f, outH.toFloat(),
+        outW.toFloat(), outH.toFloat(),
+    )
+    val matrix = Matrix()
+    val ok = runCatching { matrix.setPolyToPoly(src, 0, dst, 0, 4) }.getOrDefault(false)
+    if (!ok) {
+        val x = (corners.minOf { it.x } * w).roundToInt().coerceIn(0, w - 1)
+        val y = (corners.minOf { it.y } * h).roundToInt().coerceIn(0, h - 1)
+        val right = (corners.maxOf { it.x } * w).roundToInt().coerceIn(x + 1, w)
+        val bottom = (corners.maxOf { it.y } * h).roundToInt().coerceIn(y + 1, h)
+        return Bitmap.createBitmap(bitmap, x, y, right - x, bottom - y)
+    }
+    val out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+    val canvas = AndroidCanvas(out)
+    canvas.drawColor(android.graphics.Color.WHITE)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    canvas.drawBitmap(bitmap, matrix, paint)
+    return out
 }
 
 /** Decodes, EXIF-rotates and downscales a gallery image so OCR stays fast and memory-safe. */

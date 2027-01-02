@@ -21,6 +21,7 @@ LeanTrack has three layers of automated checks, all run in CI on every push and 
 | `fitness.InsightEngineTest` | 7 | Logging streak, 7-day averages, protein/on-target day counts, 30-day weight change, days on plan. |
 | `search.FoodSearchEngineTest` | 18 | Normalisation and Indic marks, synonyms/singularisation, exact/prefix/contains/alias/fuzzy ranking, FTS boost, confidence/custom boosts, discovery threshold for short and unmatched queries. |
 | `scanner.NutritionLabelParserTest` | 19 | Indian and international label layouts, per-100 g/ml vs per-serving vs per-pack, kJ → kcal, salt → sodium, OCR spacing artifacts, warnings. |
+| `scanner.NutritionLabelReworkTest` | 20 | Representative fixtures (Indian, chocolate, biscuits, chips, cereal, protein bar, US Nutrition Facts, blurry OCR), structured box-based spatial columns, ambiguous decimals (`0 01 g`, `001 g`, `1.0 g` hazard), kcal/kJ disagreement, salt/sodium separation, validation engine, multi-pass combiner and diagnostics. |
 | `scanner.FoodCalculatorTest` | 17 | `caloriesFrom100g`/`caloriesFromServing`/`caloriesFromPackage` (150 g @ 520 kcal/100 g = 780; 30 g serving, 156 kcal, 5 servings = 780), per-serving and per-pack conversion, package/serving weight prompts and fill-in, added sugar/trans fat parsing & scaling, kJ, missing vs zero, credible declared energy vs macro fallback, macro-derived estimate marking, dual-column no double counting, consumption presets and remaining values, invalid/zero rejection, food-record calculations. |
 | `scanner.ConsumptionCalculatorTest` | 7 | Serving/gram/ml/pack-fraction calculations. |
 | `scanner.BarcodeValidatorTest` | 5 | EAN/UPC normalisation and checksum validation. |
@@ -28,7 +29,7 @@ LeanTrack has three layers of automated checks, all run in CI on every push and 
 | `data.DataExporterTest` | 3 | JSON backup format: schema/version, ordering, 2-decimal rounding, omitted nulls, skipped zero-water days, preferences without the USDA key, empty data, file naming. |
 | `data.FoodDatabaseAssetsTest` | 10 | **Real bundled assets**: manifest integrity, ≥ 1,500 foods, per-source minimums, schema and non-negative/bounded nutrient values, calorie plausibility (≤ 910 kcal/100 g for pure oils), serving validity, traceable source/source URL/ID, unique IDs and names, alias collisions, Kerala coverage, lookup smoke tests (`idli`, `appam`, `puttu`). |
 
-Total pure-JVM: **136 tests**.
+Total pure-JVM: **156 tests** (fixtures in `app/src/test/resources/fixtures/`).
 
 ### Robolectric integration tests
 
@@ -40,11 +41,11 @@ These run on an x86_64 host (GitHub Actions `ubuntu-latest`). Robolectric 4.14's
 | `android.DiscoveryFlowTest` | 3 | `DiscoveryProcessor` + `DiscoveryRepository` with a fake provider: sanitised result stored and searchable, `AlreadyFound` dedupe, invalid data rejected + 30-day `NOT_FOUND` cooldown, 3-attempt failure path + 24-hour `FAILED` cooldown, disabled-discovery guard, unconfigured provider skip, WorkManager test initialisation. |
 | `android.WeeklyTargetPersistenceTest` | 2 | Saves every 0.1–2.0 weekly pace to DataStore, restores it via a fresh `UserPreferences` instance and verifies the plan uses the exact requested pace/deficit with safety limits; unsafe 1.5 kg/week on a 60 kg profile persists unchanged while the plan exposes the 0.6 kg/week safe recommendation and higher target. |
 
-Total Robolectric: **7 tests**. Grand total: **143 tests**.
+Total Robolectric: **7 tests**. Grand total: **163 tests**.
 
 ### What is not covered by automated tests
 
-- Camera capture, Crop UI drag gestures and ML Kit inference itself need a physical device / emulator with a camera; the parser and calculators they feed are unit-tested.
+- Camera capture, Crop UI drag gestures, perspective warp and ML Kit inference itself need a physical device / emulator with a camera; the structured parser, validation engine, combiner, diagnostics and calculators they feed are unit-tested.
 - Compose UI rendering and navigation flows (including the calculator scan hand-off, edit form and diary confirmation dialog) are verified by compilation and manual smoke testing, not instrumented UI tests.
 - Diary logging from the calculator is covered indirectly by `AppFlowTest` diary snapshot tests and `FoodCalculatorTest.per100Nutrition` conversions; the Compose click-through is not automated.
 

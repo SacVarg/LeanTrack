@@ -618,6 +618,12 @@ fun FoodCalorieCalculatorScreen(
                                         p.warnings.forEach { warning ->
                                             Text("• $warning", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
+                                        if (p.originalLabelText != null) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                TextButton(onClick = onOpenScan) { Text("Retry scan / crop photo") }
+                                                TextButton(onClick = { method = STEP_EDIT }) { Text("Enter values manually") }
+                                            }
+                                        }
                                     }
                                 }
                             }
