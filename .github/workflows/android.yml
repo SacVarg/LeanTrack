@@ -47,7 +47,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.LEANTRACK_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.LEANTRACK_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
+          set -euo pipefail
+          if [ -n "$KEYSTORE_BASE64" ] || [ -n "$KS_PASSWORD" ] || [ -n "$KEY_ALIAS" ] || [ -n "$KEY_PASSWORD" ]; then
+            if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KS_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::error::Incomplete LEANTRACK_KEYSTORE_* secrets. Configure all four or none."
+              exit 1
+            fi
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             {
               echo "LEANTRACK_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore"
@@ -56,8 +61,11 @@ jobs:
               echo "LEANTRACK_KEY_PASSWORD=$KEY_PASSWORD"
             } >> "$GITHUB_ENV"
             echo "Release signing configured from repository secrets."
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::Release signing secrets are not configured; refusing to publish a debug-signed release. Every LeanTrack release must use the same persistent signing key so installed copies can update."
+            exit 1
           else
-            echo "No LEANTRACK_KEYSTORE_BASE64 secret found; the release APK will be signed with the debug keystore fallback."
+            echo "No LEANTRACK_KEYSTORE_BASE64 secret found; this non-release build will use the debug keystore fallback."
           fi
 
       - name: Run unit tests and build release APK
@@ -69,6 +77,17 @@ jobs:
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/*.apk "dist/LeanTrack-${GITHUB_REF_NAME}.apk"
+
+      - name: Verify release APK signing certificate
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "dist/LeanTrack-${GITHUB_REF_NAME}.apk" | tee "$RUNNER_TEMP/apksigner-certs.txt"
+          if grep -q "CN=Android Debug" "$RUNNER_TEMP/apksigner-certs.txt"; then
+            echo "::error::Release APK was signed with the debug key, not the persistent release key."
+            exit 1
+          fi
 
       - name: Upload test reports
         if: always()

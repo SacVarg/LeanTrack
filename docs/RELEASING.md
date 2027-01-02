@@ -27,9 +27,11 @@ The workflow checks out the tagged commit, runs all unit tests, builds the minif
 
 `versionCode` and `versionName` live in `app/build.gradle.kts` (`defaultConfig`). Bump both before tagging a new feature release (e.g. `v1.2.0` → `versionCode = 4`, `versionName = "1.2.0"`).
 
-## Optional release signing
+## Release signing
 
-By default CI signs the release APK with the debug keystore so the artifact is installable for sideloading. For a proper release key, add these repository secrets (**Settings → Secrets and variables → Actions**):
+Every LeanTrack release must be signed with the same persistent release key so an installed copy can be updated in place (for example through AppVault). The four secrets below are therefore required for `v*` tags; the workflow refuses to publish a tagged release without them. Non-tag branch/PR builds still fall back to a debug key so artifacts remain installable.
+
+Add these repository secrets (**Settings → Secrets and variables → Actions**):
 
 | Secret | Value |
 | --- | --- |
@@ -40,7 +42,7 @@ By default CI signs the release APK with the debug keystore so the artifact is i
 
 The workflow decodes the keystore to `$RUNNER_TEMP/release.keystore` and exports `LEANTRACK_KEYSTORE_PATH`, `LEANTRACK_KEYSTORE_PASSWORD`, `LEANTRACK_KEY_ALIAS`, `LEANTRACK_KEY_PASSWORD`; `app/build.gradle.kts` picks them up automatically.
 
-> Keep your keystore safe: future APK updates must be signed with the same key to install over an existing copy. If the secrets are absent or the keystore file does not exist, the build silently falls back to the debug keystore.
+> Keep your keystore safe (and back it up outside the repository): future APK updates must be signed with the same key to install over an existing copy. Never commit the keystore or its passwords. On tagged releases the workflow fails if signing secrets are missing, is incomplete, or the resulting APK is still debug-signed.
 
 ## Optional USDA API key
 

@@ -20,7 +20,7 @@ No account. No ads. No analytics. No personal data leaves the device.
 3. On your Android phone (Android 8.0 / API 26 or newer), open the APK and allow **Install unknown apps** for your browser or file manager when prompted.
 4. Launch **LeanTrack**, complete the short onboarding, and start logging.
 
-> **Note on signing:** APKs built by CI are signed with an optional release keystore when the `LEANTRACK_KEYSTORE_*` repository secrets are configured; otherwise the build falls back to the Android debug keystore so the APK is still installable for sideloading. A debug-signed build is fine for personal testing but cannot be updated over a differently-signed build — uninstall the old copy first.
+> **Note on signing:** Tagged LeanTrack releases are signed with the persistent release keystore configured in the `LEANTRACK_KEYSTORE_*` repository secrets, so future versions can update over an installed copy. Non-tag CI builds fall back to the Android debug keystore for testing. Older releases (up to v1.3.0) were each signed with a different debug key, so uninstall that copy once before installing a persistently signed release.
 
 Every push to `main` also uploads an APK artifact from the **Actions** tab (`LeanTrack-<ref>-apk`).
 
@@ -276,7 +276,7 @@ If the keystore variables are absent, release builds are signed with the debug k
 
 1. Validates the bundled nutrition database with `tools/db/validate_food_db.py`.
 2. Sets up JDK 17, Android SDK 35 and Gradle with caching.
-3. Optionally decodes a release keystore from repository secrets (`LEANTRACK_KEYSTORE_BASE64`, `LEANTRACK_KEYSTORE_PASSWORD`, `LEANTRACK_KEY_ALIAS`, `LEANTRACK_KEY_PASSWORD`).
+3. Decodes the persistent release keystore from repository secrets (`LEANTRACK_KEYSTORE_BASE64`, `LEANTRACK_KEYSTORE_PASSWORD`, `LEANTRACK_KEY_ALIAS`, `LEANTRACK_KEY_PASSWORD`). `v*` tag builds fail if these are missing or if the APK ends up debug-signed.
 4. Runs `./gradlew testDebugUnitTest assembleRelease`.
 5. Uploads test reports (always) and the release APK artifact (`LeanTrack-<ref>-apk`).
 6. For `v*` tags, publishes a GitHub Release with the APK attached and auto-generated release notes.
